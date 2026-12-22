@@ -494,11 +494,56 @@
     .collapse-btn{border-radius:8px; transition:left .45s cubic-bezier(.4,0,.2,1);}
   }
   #gate{overflow:hidden;}
-  .blob{position:absolute; pointer-events:none;}
-  .blob.a{width:180px; height:180px; right:-70px; top:12%; background:#c9a15b; opacity:.28; border-radius:62% 38% 55% 45% / 48% 58% 42% 52%;}
-  .blob.b{width:140px; height:120px; left:-60px; bottom:18%; background:#7a4a3a; opacity:.16; border-radius:48% 52% 40% 60% / 60% 40% 60% 40%;}
+  html{overflow-x:clip;}
+  #gate .blob{position:absolute; pointer-events:none;}
+  #gate .blob.a{width:180px; height:180px; right:-70px; top:12%; background:#c9a15b; opacity:.28; border-radius:62% 38% 55% 45% / 48% 58% 42% 52%;}
+  #gate .blob.b{width:140px; height:120px; left:-60px; bottom:18%; background:#7a4a3a; opacity:.16; border-radius:48% 52% 40% 60% / 60% 40% 60% 40%;}
   .gate-card{position:relative;}
   @media(min-width:900px){#view:not([data-view="courses"]):not([data-view="dates"]){--gx:88px;}}
+  nav{flex:1 0 auto; max-height:640px; justify-content:space-evenly; gap:4px; padding-top:16px; padding-bottom:10px;}
+  .nav-btn{padding-top:12px; padding-bottom:12px;}
+  .row:has(.glyph) .title{font-size:15.5px; font-weight:500;}
+  .row:has(.glyph) .lnk{font-size:13.5px;}
+  #view .btn{padding:9px 18px;}
+  .amebo .post{padding-bottom:14px; border-bottom:2px solid rgba(28,23,19,.35);}
+  .amebo .post::after{content:""; display:block; width:40%; height:2px; margin:0 auto; position:relative; top:23px; background:rgba(28,23,19,.25);}
+  .amebo .feed{gap:56px;}
+  .sidebar{background:#e8d4b1; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto;}
+  nav{flex:1 1 0; min-height:max-content; max-height:none; justify-content:space-evenly; padding-top:8px; padding-bottom:0;}
+  .nav-btn{padding-top:clamp(4px,1.1vh,12px); padding-bottom:clamp(4px,1.1vh,12px);}
+  .side-head{padding-top:2.4vh; padding-bottom:2vh;}
+  .sidebar .wave{margin-top:1vh; margin-bottom:1vh;}
+  .side-foot{padding-top:0; padding-bottom:1vh;} .ghost-btn{padding-top:1vh; padding-bottom:1vh; white-space:nowrap;}
+  .side-base{height:22px; flex-shrink:0;}
+  .has-dot::after{content:""; width:9px; height:9px; border-radius:50%; background:#c0392b; margin-left:auto; flex-shrink:0;}
+  .amebo .post::after{content:none;} .amebo .feed{gap:30px;} .amebo .post{padding-bottom:12px; border-bottom-width:1px;}
+  .amebo .post time{text-align:right; margin-top:14px;}
+  .seed{max-width:640px; padding:0 var(--gx,24px) 40px;}
+  .seed section{padding:16px 0; border-bottom:1px solid rgba(28,23,19,.25);}
+  .seed h3{margin:0 0 6px; font-size:17px;}
+  .stat{display:flex; justify-content:space-between; gap:12px; align-items:center; margin:6px 0; font-size:14px;}
+  .seed input,.seed select{font:inherit; font-size:14px; padding:8px; border:0; border-radius:8px; background:var(--panel);}
+  .sbtn{font:inherit; font-size:14px; border:0; border-radius:8px; padding:8px 14px; margin:6px 8px 0 0; background:var(--ink); color:var(--cream); cursor:pointer;}
+  .tabs{margin:18px 0 8px;} .tabs .sbtn{background:none; color:var(--ink); border-bottom:3px solid transparent; border-radius:0;} .tabs .sbtn.on{border-color:var(--gold);}
+  .nav-btn[data-count]::after{content:attr(data-count); margin-left:auto; min-width:20px; height:20px; border-radius:10px; background:#c0392b; color:#fff; font-size:12px; display:grid; place-items:center;}
+  .amebo{text-align:left;} .amebo .view-head{text-align:center;} .amebo .links{justify-content:flex-start;} .amebo .uptodate{text-align:center; opacity:.6;}
+  .seed{max-width:none; font-size:17px; line-height:1.55;} .seed h3{font-size:19px;} .stat{font-size:16px;}
+  .seed input,.seed select,.sbtn{font-size:16px;} .tabs .sbtn{font-size:19px; font-weight:600;} .seed small{font-size:15px;} .seed input.wide{width:min(100%,420px);}
+  .row:has(.glyph) .title, .dc .title{font-size:16px;} .dc .links .lnk{font-size:14px;}
+  @media(min-width:900px){
+    .day-courses{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start;}
+    .dc .title{font-size:18px;} .dc .links .lnk{font-size:15px;}
+    .dc:only-child{grid-column:1/-1;}
+    .sidebar{overflow:hidden;} nav{min-height:0;}
+  }
+  @media(min-width:900px) and (max-height:700px){
+    .nav-btn{padding-top:4px; padding-bottom:4px; font-size:14px;} .side-head{padding-top:12px; padding-bottom:10px;}
+    .sidebar .wave{display:none;} .ghost-btn{padding-top:3px; padding-bottom:3px;} .side-base{display:none;}
+  }
+  @media(min-width:900px) and (max-height:560px){ .nav-btn{padding-top:1px; padding-bottom:1px; font-size:13px;} .me{display:none;} nav{padding-top:2px;} }
+  .contact{margin-top:10px;} .contact p{margin:8px 0 2px;} a.sbtn{display:inline-block; text-decoration:none;}
+  .seed{box-sizing:border-box; width:100%; overflow-wrap:anywhere;} .seed input{box-sizing:border-box; max-width:100%; margin-right:8px;}
+  .stat span{min-width:0;} .stat select,.stat b{flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -548,12 +593,13 @@
       <button class="nav-btn" data-view="dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 108.5-8.5c-2.4 0-4.5 1-6 2.6L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>Important dates</button>
       <button class="nav-btn" data-view="countdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Countdown</button>
       <button class="nav-btn" data-view="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Resources</button>
+      <button class="nav-btn" data-view="seed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-4 10-4 10 0M11 20c0-4 10-4 10 0"/></svg>Mustard seed</button>
       <button class="nav-btn" data-view="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 10.5V16M12 7.5h.01"/></svg>Amebo</button>
     </nav>
     <svg class="wave" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q15 -2 30 7 T60 7 T90 7 T120 7 T150 7 T180 7 T210 7 T240 7" fill="none" stroke="#c9a15b" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
     <div class="side-foot">
-      <button class="ghost-btn" id="icsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export .ics</button>
-      <button class="ghost-btn" id="printBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>Print current page</button>
+      <button class="ghost-btn" id="icsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Save timetable</button>
+      <button class="ghost-btn" id="printBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>Print page</button>
     </div>
     <div class="side-base"></div>
   </aside>
@@ -767,9 +813,7 @@ let semFilter = 'all';
 function semById(id){ return (DATA.semesters||[]).find(s=>s.id===id); }
 function currentSemesterId(){ const t = todayISO(); const s = (DATA.semesters||[]).find(s=>s.start<=t && t<=s.end); return s ? s.id : null; }
 function loadSemFilter(){
-  let v = null;
-  try{ v = localStorage.getItem('miva-sem'); }catch(e){}
-  semFilter = v || currentSemesterId() || (DATA.semesters[0] && DATA.semesters[0].id) || 'all';
+  semFilter = DATA.semesters.length ? DATA.semesters[DATA.semesters.length-1].id : 'all';
   if(semFilter !== 'all' && !semById(semFilter)) semFilter = 'all';
 }
 function buildSemSelect(){
@@ -1096,14 +1140,14 @@ function renderInfo(){
   const posts = list.map(p => {
     const url = p.link || p.url || '';
     const body = p.description || p.body || '';
-    const date = p.created_at ? new Date(p.created_at).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : '';
+    const date = p.created_at ? new Date(p.created_at).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
     return '<article class="post"><div class="title">' + esc(p.title||'Update') + '</div>'
-      + (date ? '<time>' + date + '</time>' : '')
-      + (body ? '<div class="info-body">' + esc(body) + '</div>' : '')
+            + (body ? '<div class="info-body">' + esc(body) + '</div>' : '')
       + (/^https?:\/\//i.test(url) ? '<div class="links"><a class="lnk" href="' + esc(url) + '" target="_blank" rel="noopener">Open material</a></div>' : '')
+      + (date ? '<time>' + date + '</time>' : '')
       + '</article>';
   });
-  setView('<div class="amebo">' + headHTML('Amebo and updates','New materials and updates') + '<div class="feed">' + (posts.join('') || '<article class="post">No updates yet.</article>') + '</div></div>');
+  setView('<div class="amebo">' + headHTML('Amebo and updates','New materials and updates') + '<div class="feed">' + (posts.join('') || '<article class="post">No updates yet.</article>') + (posts.length ? '<p class="uptodate">You’re up to date.</p>' : '') + '</div></div>');
 }
 
 function syncExamWindow(){
@@ -1113,13 +1157,79 @@ function syncExamWindow(){
   w.auto = true; w.start = dates[0]; w.end = dates[dates.length-1];
 }
 
+let SEED = null, seedTab = 'seeds', seedMsg = '';
+async function seed(action, data){
+  if(!SB_ON) return;
+  try{
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/seed_api', {method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'},
+      body:JSON.stringify({attempt:localStorage.getItem(GATE_KEY) || '', action:action || 'state', data:data || {}})});
+    const d = await res.json();
+    if(!res.ok || d.error) seedMsg = d.error || 'Could not reach Mustard seed.';
+    else { SEED = d; seedMsg = d.notice || ''; }
+  }catch(e){ seedMsg = 'Could not reach Mustard seed.'; }
+  const dot = !!SEED && (SEED.incoming.length > 0 || SEED.members.some(m => m.asksMe) || SEED.nudges.some(n => !n.seen));
+  document.querySelectorAll('[data-view="seed"], #menuToggle').forEach(el => el.classList.toggle('has-dot', dot));
+  if(currentView === 'seed') render();
+}
+function sbtn(text, action, data){ return '<button class="sbtn" data-seed="' + action + '" data-arg="' + esc(JSON.stringify(data || {})) + '">' + text + '</button>'; }
+function contactHTML(m){
+  let h = '<div class="contact">';
+  if(m.theirs){
+    const n = m.theirs.replace(/\D/g,'').replace(/^0/,'234');
+    h += '<a class="sbtn" href="https://wa.me/' + n + '" target="_blank" rel="noopener">WhatsApp ' + esc(m.name) + '</a>';
+  } else h += m.iAsked ? '<small>You asked for their WhatsApp</small>' : sbtn('Ask for WhatsApp','ask',{to:m.id});
+  if(m.shared) h += '<p><small>You’ve shared your number with them.</small> ' + sbtn('Stop sharing','unshare',{to:m.id}) + '</p>';
+  else h += (m.asksMe ? '<p><b>' + esc(m.name) + ' asked for your WhatsApp.</b></p>' : '<p>Share my WhatsApp</p>')
+    + '<input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Another number (optional)" aria-label="Another number">'
+    + sbtn('Share','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id}) : '')
+    + '<p><small>Leave the box empty to share the number you registered with. Only ' + esc(m.name) + ' will see it.</small></p>';
+  return h + '</div>';
+}
+function renderSeed(){
+  const head = headHTML('Mustard seed','Study partners who keep each other going');
+  const intro = '<p>Find an accountability partner or join a group of up to five people, known as a seed, keeping each other accountable.</p><p><b>How it works:</b> sign up with a short description. Your name appears under Open partners, people send you a request, and you accept or decline. Nobody is paired automatically.</p>';
+  if(!SEED){ setView(head + '<div class="seed">' + intro + '<p>' + esc(seedMsg || 'Loading…') + '</p></div>'); return; }
+  const d = SEED, courses = vCourses(), states = ['Not started','Started','Completed'];
+  let h = intro + (seedMsg ? '<p role="status"><b>' + esc(seedMsg) + '</b></p>' : '');
+  h += d.nudges.map(n => '<p><b>' + esc(n.name) + ' nudged you</b> · ' + esc(n.day) + '</p>').join('');
+  h += d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> wants to study with you' + (q.note ? '<p>' + esc(q.note) + '</p>' : '<br>') + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false}) + '</section>').join('');
+  h += d.members.map(m => '<section><h3>' + esc(m.id === d.me.id ? 'You' : m.name) + '</h3>' + courses.map(c => {
+      const v = m.status[c.id] || 'Not started';
+      return '<label class="stat"><span>' + esc(c.name) + '</span>' + (m.id === d.me.id ? '<select data-course="' + esc(c.id) + '">' + states.map(o => '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' : '<b>' + esc(v) + '</b>') + '</label>';
+    }).join('') + (courses.length ? '' : '<p><small>No courses added for this semester yet.</small></p>') + (m.id === d.me.id ? sbtn('Leave seed','leave') : (m.nudged ? '<small>Nudged today</small>' : sbtn('Nudge','nudge',{to:m.id})) + contactHTML(m)) + '</section>').join('');
+  h += '<div class="tabs">' + [['seeds','Mustard seeds'],['open','Open partners']].map(t => '<button class="sbtn' + (seedTab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent</small>' : '<input data-note="' + to + '" placeholder="Add a note (optional)" maxlength="200">' + sbtn(label,'request',{to:to});
+  if(seedTab === 'open'){
+    h += d.me.seed ? '' : d.me.looking ? '<p><b>You’re signed up.</b> Others can now see you here and send you a request.</p>' + sbtn('Remove me from the list','looking',{value:false}) : '<input class="wide" data-about maxlength="200" placeholder="Describe yourself, e.g. I study at night"><br>' + sbtn('Sign up to find a partner','looking',{value:true});
+    h += d.open.map(o => '<section><h3>' + esc(o.name) + '</h3>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else has signed up yet. When someone does, they will be listed here.</p>';
+  } else {
+    h += d.seeds.map(x => '<section><h3>' + esc(x.names) + '</h3><small>' + x.size + ' of 5</small><br>' + (d.me.seed || x.size >= 5 ? '' : ask(x.to,'Ask to join')) + '</section>').join('') || '<p>No seeds yet. A seed starts when two people become partners.</p>';
+  }
+  setView(head + '<div class="seed">' + h + '</div>');
+  if(d.nudges.some(n => !n.seen)){ d.nudges.forEach(n => n.seen = true); seed('seen'); }
+}
+document.getElementById('view').addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]'), b = e.target.closest('[data-seed]');
+  if(tab){ seedTab = tab.dataset.tab; render(); }
+  if(!b) return;
+  const data = JSON.parse(b.dataset.arg), note = document.querySelector('[data-note="' + data.to + '"]'), phone = document.querySelector('[data-phone="' + data.to + '"]');
+  if(phone && b.dataset.seed === 'share') data.phone = phone.value;
+  if(note) data.note = note.value;
+  const about = document.querySelector('[data-about]'); if(about && b.dataset.seed === 'looking') data.about = about.value;
+  if(b.dataset.seed === 'leave' && b.textContent !== 'Tap again to leave'){ b.textContent = 'Tap again to leave'; return; }
+  b.disabled = true; seed(b.dataset.seed, data);
+});
+document.getElementById('view').addEventListener('change', e => { if(e.target.dataset.course) seed('status', {course:e.target.dataset.course, value:e.target.value}); });
+document.getElementById('nav').addEventListener('click', e => { if(e.target.closest('[data-view="seed"]')) seed(); });
+
 function render(){
   syncExamWindow();
   renderNav();
   movePill();
   const sel = document.getElementById('semSelect'); if(sel && sel.value !== semFilter) sel.value = semFilter;
-  ({today:renderToday, courses:renderCourses, classes:renderClasses, timetable:renderTimetable, dates:renderDates, countdown:renderCountdown, resources:renderResources, info:renderInfo}[currentView] || renderToday)();
+  ({today:renderToday, courses:renderCourses, classes:renderClasses, timetable:renderTimetable, dates:renderDates, countdown:renderCountdown, resources:renderResources, info:renderInfo, seed:renderSeed}[currentView] || renderToday)();
   attachViewHandlers();
+  badge();
 }
 
 function movePill(){
@@ -1181,7 +1291,7 @@ function showMe(p){
   if(me.hidden) return;
   document.getElementById('meName').textContent = p.name;
   const n = x => x + (x === 1 ? ' day' : ' days');
-  document.getElementById('meDays').innerHTML = 'Second semester: ' + n(p.second) + '<br>First semester: ' + n(p.first);
+  
 }
 async function setupGate(){
   const gate = document.getElementById('gate'), err = document.getElementById('gateErr');
@@ -1193,6 +1303,7 @@ async function setupGate(){
       if(!p){ err.textContent = 'Wrong PIN.'; return; }
       showMe(p);
       try{ localStorage.setItem(GATE_KEY, v); }catch(e){}
+      seed();
       gate.classList.add('hide');
     }catch(x){ err.textContent = 'Could not check your PIN. Check your connection and try again.'; }
   });
@@ -1207,11 +1318,17 @@ async function setupGate(){
   }catch(e){ /* offline: keep the remembered visitor in */ }
 }
 
+function badge(){
+  let seen = 0; try{ seen = Number(localStorage.getItem('amebo-seen')) || 0; }catch(e){}
+  if(currentView === 'info' && AMEBO.length){ seen = Math.max(...AMEBO.map(p => p.id)); try{ localStorage.setItem('amebo-seen', seen); }catch(e){} }
+  const n = AMEBO.filter(p => p.id > seen).length, btn = document.querySelector('.nav-btn[data-view="info"]');
+  if(n) btn.dataset.count = n; else delete btn.dataset.count;
+}
 async function fetchAmebo(){
   if(!SB_ON) return;
   try{
     const res = await fetch(SUPABASE_URL + '/rest/v1/amebo?select=*&order=created_at.desc', { headers:{ apikey:SUPABASE_KEY } });
-    if(res.ok){ AMEBO = await res.json(); if(currentView === 'info') render(); }
+    if(res.ok){ AMEBO = await res.json(); if(currentView === 'info') render(); else badge(); }
   }catch(e){ console.warn('Amebo fetch failed', e); }
 }
 
@@ -1239,6 +1356,8 @@ async function fetchContent(){
   }catch(e){ console.warn('Content fetch failed', e); }
 }
 
+window.addEventListener('resize', movePill);
+
 (async function init(){
   setupGate();
   fetchAmebo();
@@ -1247,18 +1366,20 @@ async function fetchContent(){
   buildSemSelect();
   render();
   fetchContent();
+  if(localStorage.getItem(GATE_KEY)) seed();
   setTimeout(()=>{ document.getElementById('preloader').classList.add('hide'); }, 450);
   if(await fetchRemote()){ loadSemFilter(); buildSemSelect(); render(); }
 })();
 
 </script>
-<div id="news" hidden style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:400;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.5">
+<div id="news" hidden style="position:fixed;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:400;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.5">
   <b>What’s new</b>
   <ul style="margin:8px 0 12px;padding-left:18px">
+    <li>StudySpace is new. See classes, materials and updates in one place.</li>
     <li>Your PIN is saved on this device after you use it.</li>
-    <li>StudySpace shows your check-in days for each semester.</li>
-    <li>New materials and leaderboard news are in Amebo, inside StudySpace.</li>
-    <li>Second semester counts start from zero. First semester is still saved.</li>
+    <li>New materials and board news are posted in Amebo, inside StudySpace.</li>
+    <li>We will never ask for your Miva University password. Your school email is only to confirm you’re a student. You then get a PIN to use here.</li>
+    <li>Check-in is closed for now. It opens on 8 January, when second semester starts, and counts start from zero.</li>
   </ul>
   <button type="button" id="newsOk" style="border:0;border-radius:8px;padding:8px 18px;background:#c9a15b;color:#1c1713;font:inherit;cursor:pointer">Got it</button>
 </div>

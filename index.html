@@ -518,6 +518,8 @@
         <p class="msg" id="genderMsg"></p>
         <label for="secret">Group secret</label>
         <input class="field" id="secret" required autocomplete="off">
+        <label for="newPin">Pick a PIN</label>
+        <input class="field" id="newPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off" placeholder="4 digits">
         <button class="btn wide" type="submit" id="regBtn">Register</button>
         <p class="msg" id="regMsg"></p>
         <button class="alt" type="button" data-go="checkin">Already have a pin? Check-in</button>
@@ -543,6 +545,8 @@
         <input class="field" id="forgotEmail" type="email" required autocomplete="email">
         <label for="forgotSecret">Group secret</label>
         <input class="field" id="forgotSecret" required autocomplete="off">
+        <label for="resetPin">New PIN (only if you want to change it)</label>
+        <input class="field" id="resetPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits">
         <button class="btn wide" type="submit" id="forgotBtn">Show my pin</button>
         <p class="msg" id="forgotMsg"></p>
       </form>
@@ -851,7 +855,7 @@
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
             headers: SB_HEADERS,
-            body: JSON.stringify({ req: { action: "register", name: name, email: email, phone: phone, gender: gender, secret: secret } })
+            body: JSON.stringify({ req: { action: "register", name: name, email: email, phone: phone, gender: gender, secret: secret, pin: document.getElementById("newPin").value } })
           });
           const data = await res.json();
           if (!data.ok || !data.pin) {
@@ -888,7 +892,7 @@
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
             headers: SB_HEADERS,
-            body: JSON.stringify({ req: { action: "forgot", email: email, secret: secret } })
+            body: JSON.stringify({ req: { action: "forgot", email: email, secret: secret, pin: document.getElementById("resetPin").value } })
           });
           const data = await res.json();
           if (!data.ok || !data.pin) {
@@ -1086,6 +1090,7 @@
           }
           const rows = (data.rows || []).filter((r) => String(r.name || "").trim());
           rows.sort((a, b) => {
+            if (!a.checks && !b.checks && (a.name === "Zobs" || b.name === "Zobs")) return a.name === "Zobs" ? -1 : 1;
             const checks = Number(b.checks || 0) - Number(a.checks || 0);
             if (checks) return checks;
             if (a.today && b.today && a.today !== b.today) return a.today < b.today ? -1 : 1;
