@@ -1175,33 +1175,190 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); }, cards = [], at = 0;
   var chosen = ''; function pin(){ if(chosen) return chosen;  try{ return localStorage.getItem('studyspace-pin-v1') || ''; }catch(e){ return ''; } }
-  function card(title, parts){
+  function roundRect(x, rx, ry, rw, rh, r){
+    x.beginPath();
+    x.moveTo(rx + r, ry);
+    x.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+    x.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+    x.arcTo(rx, ry + rh, rx, ry, r);
+    x.arcTo(rx, ry, rx + rw, ry, r);
+    x.closePath();
+  }
+  function cardBase(title, opts){
+    opts = opts || {};
     var c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
-    var x = c.getContext('2d'), y = 220;
+    var x = c.getContext('2d');
     x.fillStyle = '#e2cba8'; x.fillRect(0,0,1080,1350);
-    x.fillStyle = '#1c1713'; x.fillRect(0,0,1080,150);
-    x.fillStyle = 'rgba(201,161,91,.45)'; x.beginPath(); x.ellipse(1070,230,230,170,-.5,0,7); x.fill();
-    x.fillStyle = 'rgba(122,74,58,.18)'; x.beginPath(); x.ellipse(0,1300,260,190,.6,0,7); x.fill();
+    x.fillStyle = 'rgba(201,161,91,.38)'; x.beginPath(); x.ellipse(1040,180,240,190,-.5,0,7); x.fill();
+    x.fillStyle = 'rgba(122,74,58,.14)'; x.beginPath(); x.ellipse(40,1280,260,200,.5,0,7); x.fill();
+    x.fillStyle = 'rgba(201,161,91,.12)'; x.beginPath(); x.ellipse(980,900,180,140,.25,0,7); x.fill();
+    x.fillStyle = 'rgba(246,236,213,.3)'; x.beginPath(); x.ellipse(180,1080,130,95,0,0,7); x.fill();
     var colors = ['#c9a15b','#7a4a3a','#1c1713','#f6ecd5'];
-    for(var i = 0; i < 70; i++){ x.save(); var q = function(k){ var v = Math.sin((i+1)*k) * 43758.5453; return v - Math.floor(v); }; x.translate((i % 2 ? 1015 : 10) + q(12.9) * 55, 170 + q(78.2) * 960); x.rotate(i); x.fillStyle = colors[i % 4]; x.fillRect(-9,-4,18,8); x.restore(); }
-    x.fillStyle = '#f6ecd5'; x.font = '600 44px Outfit, sans-serif'; x.fillText(title, 80, 95);
-    x.fillStyle = '#1c1713'; x.textBaseline = 'top';
-    parts.forEach(function(p){
-      x.font = (p[1] > 60 ? '700 ' : '400 ') + p[1] + 'px Outfit, sans-serif';
-      var line = '';
-      String(p[0]).split(/\s+/).forEach(function(w){
-        if(line && x.measureText(line + ' ' + w).width > 920){ x.fillText(line, 80, y); y += p[1]*1.25; line = w; }
-        else line = line ? line + ' ' + w : w;
-      });
-      x.fillText(line, 80, y); y += p[1]*1.25 + 30;
-    });
+    for(var i = 0; i < 78; i++){
+      x.save();
+      var q = function(k){ var v = Math.sin((i+1)*k) * 43758.5453; return v - Math.floor(v); };
+      x.translate((i % 2 ? 1020 : 8) + q(12.9) * 50, 160 + q(78.2) * 980);
+      x.rotate(i * 0.9);
+      x.fillStyle = colors[i % 4];
+      x.fillRect(-8,-3.5,16,7);
+      x.restore();
+    }
+    if(opts.bigTitle){
+      // bold title with gold underline (for "In your words")
+      x.fillStyle = '#1c1713';
+      x.font = '700 64px Outfit, sans-serif';
+      x.textAlign = 'left'; x.textBaseline = 'top';
+      x.fillText(title, 72, 70);
+      var tw = x.measureText(title).width;
+      x.strokeStyle = '#c9a15b'; x.lineWidth = 7; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(72, 148); x.lineTo(72 + tw, 148); x.stroke();
+    } else {
+      // small gold chip title
+      x.font = '600 28px Outfit, sans-serif';
+      var tW = x.measureText(title).width;
+      var chipX = 64, chipY = 52, chipH = 50, chipPad = 26;
+      var chipW = tW + chipPad * 2;
+      x.fillStyle = '#c9a15b';
+      roundRect(x, chipX, chipY, chipW, chipH, 12); x.fill();
+      x.fillStyle = '#1c1713'; x.textBaseline = 'middle'; x.textAlign = 'left';
+      x.fillText(title, chipX + chipPad, chipY + chipH / 2);
+    }
+    // two-line Mustard
     x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = '#1c1713';
-    x.font = '700 72px Outfit, sans-serif'; x.fillText('Mustard', 1010, 1262);
+    x.font = '700 68px Outfit, sans-serif';
+    x.fillText('Mustard', 1000, 1268);
     x.strokeStyle = '#f2b705'; x.lineCap = 'round';
-    x.lineWidth = 14; x.beginPath(); x.moveTo(735,1312); x.bezierCurveTo(830,1285,920,1290,1025,1270); x.stroke();
-    x.lineWidth = 7; x.beginPath(); x.moveTo(800,1328); x.quadraticCurveTo(900,1308,990,1302); x.stroke();
+    x.lineWidth = 13;
+    x.beginPath(); x.moveTo(740,1314); x.bezierCurveTo(830,1288,915,1292,1015,1274); x.stroke();
+    x.lineWidth = 6.5;
+    x.beginPath(); x.moveTo(800,1330); x.quadraticCurveTo(900,1310,985,1304); x.stroke();
+    return { c: c, x: x };
+  }
+
+  function cardMain(label, name, days, rankText){
+    var o = cardBase(label); var x = o.x; var c = o.c;
+    x.textAlign = 'center'; x.textBaseline = 'top';
+    x.fillStyle = '#1c1713';
+    x.font = '700 78px Outfit, sans-serif';
+    x.fillText(name, 540, 190);
+    var nw = x.measureText(name).width;
+    x.strokeStyle = '#c9a15b'; x.lineWidth = 6; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(540 - nw/2, 280); x.lineTo(540 + nw/2, 280); x.stroke();
+    x.font = '400 40px Outfit, sans-serif';
+    x.fillText('You checked in', 540, 320);
+    x.font = '700 280px Outfit, sans-serif';
+    var num = String(days);
+    var numW = x.measureText(num).width;
+    var cy = 610;
+    x.strokeStyle = 'rgba(201,161,91,.5)'; x.lineWidth = 11;
+    x.beginPath(); x.arc(540, cy, 205, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = 'rgba(201,161,91,.2)'; x.lineWidth = 4;
+    x.beginPath(); x.arc(540, cy, 225, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#1c1713'; x.textBaseline = 'middle';
+    x.fillText(num, 540, cy);
+    x.font = '600 30px Outfit, sans-serif';
+    var dw = x.measureText('days').width;
+    var dx = 540 + numW * 0.26, dy = cy + 78;
+    var dPadX = 16, dH = 42, dW = dw + dPadX * 2;
+    x.fillStyle = '#c9a15b';
+    roundRect(x, dx, dy, dW, dH, 10); x.fill();
+    x.fillStyle = '#1c1713'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillText('days', dx + dPadX, dy + dH / 2);
+    x.textAlign = 'center'; x.textBaseline = 'top';
+    x.font = '400 38px Outfit, sans-serif';
+    x.fillStyle = '#1c1713';
+    x.fillText(rankText, 540, 900);
     return c.toDataURL('image/png');
   }
+
+  function cardStreak(label, streak, weekday){
+    var o = cardBase(label); var x = o.x; var c = o.c;
+    x.textAlign = 'center'; x.textBaseline = 'top';
+    x.fillStyle = '#1c1713';
+    x.font = '400 40px Outfit, sans-serif';
+    x.fillText('Longest streak', 540, 230);
+    x.font = '700 150px Outfit, sans-serif';
+    var sText = streak + (streak === 1 ? ' day' : ' days');
+    x.fillText(sText, 540, 320);
+    var sw = x.measureText(sText).width;
+    x.strokeStyle = '#c9a15b'; x.lineWidth = 8; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(540 - sw * 0.32, 500); x.lineTo(540 + sw * 0.32, 500); x.stroke();
+    x.font = '400 36px Outfit, sans-serif';
+    x.fillText('You showed up most on', 540, 580);
+    x.font = '700 88px Outfit, sans-serif';
+    var ww = x.measureText(weekday).width;
+    var wx = 540 - ww / 2 - 40, wy = 680, wH = 118, wW = ww + 80;
+    x.fillStyle = 'rgba(246,236,213,.72)';
+    roundRect(x, wx, wy, wW, wH, 16); x.fill();
+    x.strokeStyle = 'rgba(201,161,91,.4)'; x.lineWidth = 2.5; x.stroke();
+    x.fillStyle = '#1c1713'; x.textBaseline = 'middle';
+    x.fillText(weekday, 540, wy + wH / 2);
+    return c.toDataURL('image/png');
+  }
+
+  function cardNotes(label, notes){
+    var o = cardBase(label, { bigTitle: true }); var x = o.x; var c = o.c;
+    x.textAlign = 'left'; x.textBaseline = 'top';
+    var left = 130, lineX = 92;
+    var y = 200;
+    if(notes.length > 1){
+      x.strokeStyle = 'rgba(201,161,91,.5)'; x.lineWidth = 3;
+      x.beginPath();
+      x.moveTo(lineX, y + 16);
+      x.lineTo(lineX, y + (notes.length - 1) * 185 + 16);
+      x.stroke();
+    }
+    notes.forEach(function(n, i){
+      var ny = y + i * 185;
+      // timeline dot
+      x.fillStyle = '#c9a15b';
+      x.beginPath(); x.arc(lineX, ny + 16, 10, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#e2cba8';
+      x.beginPath(); x.arc(lineX, ny + 16, 4.5, 0, Math.PI * 2); x.fill();
+      // date
+      x.fillStyle = '#6b6258';
+      x.font = '500 26px Outfit, sans-serif';
+      x.fillText(n.date, left, ny);
+      // dramatic quotes drawn large beside the text
+      var noteText = n.note;
+      x.font = '400 34px Outfit, sans-serif';
+      var maxW = 720;
+      var words = noteText.split(/\s+/);
+      var lines = [], cur = '';
+      words.forEach(function(w){
+        var test = cur ? cur + ' ' + w : w;
+        if(x.measureText(test).width > maxW && cur){ lines.push(cur); cur = w; }
+        else cur = test;
+      });
+      if(cur) lines.push(cur);
+      var qH = Math.max(lines.length * 44 + 36, 72);
+      var qY = ny + 40;
+      // soft rounded rect background
+      x.fillStyle = 'rgba(246,236,213,.7)';
+      roundRect(x, left, qY, maxW + 80, qH, 14); x.fill();
+      // large dramatic opening quote
+      x.fillStyle = 'rgba(201,161,91,.85)';
+      x.font = '700 72px Georgia, serif';
+      x.textBaseline = 'top';
+      x.fillText('\u201C', left + 10, qY - 4);
+      // note text
+      x.fillStyle = '#1c1713';
+      x.font = '400 34px Outfit, sans-serif';
+      lines.forEach(function(ln, li){
+        x.fillText(ln, left + 52, qY + 18 + li * 44);
+      });
+      // large dramatic closing quote
+      x.fillStyle = 'rgba(201,161,91,.85)';
+      x.font = '700 72px Georgia, serif';
+      var lastLine = lines[lines.length - 1] || '';
+      x.font = '400 34px Outfit, sans-serif';
+      var lastW = x.measureText(lastLine).width;
+      x.font = '700 72px Georgia, serif';
+      x.fillText('\u201D', left + 52 + lastW + 8, qY + 8 + (lines.length - 1) * 44);
+    });
+    return c.toDataURL('image/png');
+  }
+
   function show(){ $('wrapImg').src = cards[at]; $('wrapImg').alt = 'Semester wrap, card ' + (at+1) + ' of ' + cards.length; }
   async function open(sem){
     var res = await fetch('https://ivltasbqyyndkvbnrrlf.supabase.co/rest/v1/rpc/wrap_data', {method:'POST',
@@ -1212,19 +1369,22 @@
     chosen = '';
     await document.fonts.ready;
     var label = (d.semester === 1 ? 'First' : 'Second') + ' semester';
+    var rankSuffix = (['th','st','nd','rd'][d.rank % 100 > 10 && d.rank % 100 < 14 ? 0 : d.rank % 10] || 'th');
+    var rankText = 'You finished ' + d.rank + rankSuffix + ' this semester';
     cards = [
-      card(label, [[d.name, 80], ['You checked in', 48], [d.days, 260], [d.days === 1 ? 'day' : 'days', 48], ['You finished ' + d.rank + (['th','st','nd','rd'][d.rank % 100 > 10 && d.rank % 100 < 14 ? 0 : d.rank % 10] || 'th') + ' this semester', 56]]),
-      card(label, [['Longest streak', 48], [d.streak + (d.streak === 1 ? ' day' : ' days'), 140], ['You showed up most on', 48], [(d.weekday || 'No day yet') + (d.weekday ? 's' : ''), 110]])
+      cardMain(label, d.name || 'You', d.days, rankText),
+      cardStreak(label, d.streak, (d.weekday || 'No day yet') + (d.weekday ? 's' : ''))
     ];
-    var n = d.notes;
+    var n = d.notes || [];
     if(n.length){
       var pick = n.length <= 4 ? n : [0,1,2,3].map(function(i){ return n[Math.round(i*(n.length-1)/3)]; });
-      var parts = [];
-      pick.forEach(function(m){
-        parts.push([new Date(m.day + 'T12:00').toLocaleDateString('en-GB', {day:'numeric', month:'long'}), 30]);
-        parts.push([m.note.length > 90 ? m.note.slice(0,90) + '…' : m.note, 40]);
+      var notes = pick.map(function(m){
+        return {
+          date: new Date(m.day + 'T12:00').toLocaleDateString('en-GB', {day:'numeric', month:'long'}),
+          note: m.note.length > 90 ? m.note.slice(0,90) + '\u2026' : m.note
+        };
       });
-      cards.push(card('In your words', parts));
+      cards.push(cardNotes('In your words', notes));
     }
     at = 0; show(); $('wrapAsk').hidden = true; $('wrapView').hidden = false;
   }
