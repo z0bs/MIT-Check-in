@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudySpace admin</title>
+<style>
+body{margin:0;background:#e2cba8;color:#1c1713;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:32px 20px}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;background:#f6ecd5;color:inherit;font:inherit}
+button{padding:11px 20px;border:0;border-radius:8px;background:#1c1713;color:#f6ecd5;font:inherit;cursor:pointer}
+article{border-top:1px solid #1c171333;padding:14px 0;overflow-wrap:anywhere}
+[hidden]{display:none}
+</style></head><body><main>
+<h1>StudySpace admin</h1>
+<p id="msg" role="status"></p>
+<form id="login"><input id="pass" type="password" placeholder="Admin passphrase" required><button>Sign in</button></form>
+<div id="panel" hidden>
+  <label>What do you want to update?<select id="section">
+    <option value="amebo">Amebo posts</option><option value="courses">Courses and lecturers</option><option value="classes">Live class dates</option>
+    <option value="importantDates">Important dates</option><option value="resources">Resources</option><option value="semesters">Semesters</option></select></label>
+  <label>New check-ins count towards<select id="sem"></select></label>
+  <p><button id="add">Add new</button></p>
+  <form id="edit" hidden></form>
+  <div id="list"></div>
+  <h2>Group secret</h2>
+  <input id="secret" placeholder="New group secret"><button type="button" id="saveSecret">Change secret</button>
+  <h2>Reported problems</h2><div id="tickets"></div>
+</div>
+</main>
+<script>
+const URL_ = "https://ivltasbqyyndkvbnrrlf.supabase.co", KEY = "sb_publishable_46104Fi6Usuy1zlaIJAEsg_tP_4w3gj";
+const DEFAULT_DATA = {
+  semesters: [
+    { id:"s1", name:"First semester", start:"2026-09-01", end:"2026-12-31" },
+    { id:"s2", name:"Second semester", start:"2027-01-01", end:"2027-06-30" },
+    { id:"s2", name:"Second semester", start:"2027-01-08", end:"2027-06-30" }
+  ],
+  courses: [
+    { id:"c1", num:1, name:"Advanced Database Systems", code:"MIT 8103", unit:3, lecturer:"", eir:"", day:"Tuesdays", link:"https://meet.google.com/ktu-csxm-err", materials:"", assessment:"Virtual Lab", examMode:"Proctored (Essay)", examDate:"2026-12-05", examDuration:"9am - 8:59am (24hrs)" },
+    { id:"c2", num:2, name:"Digital Transformation and Innovation", code:"MIT 8113", unit:3, lecturer:"", eir:"", day:"Thursdays", link:"https://meet.google.com/mpy-ryky-irv", materials:"", assessment:"MIND Case Study", examMode:"Proctored (MCQs)", examDate:"2026-12-09", examDuration:"9am - 8:59am (24hrs)" },
+    { id:"c3", num:3, name:"Ethics and Legal Issues in IT", code:"MIT 8111", unit:3, lecturer:"", eir:"Mr Olumbe Akinkugbe", day:"Thursdays", link:"https://meet.google.com/mjr-isng-myf", materials:"", assessment:"CMA (MCQ)", examMode:"Case Study Analysis", examDate:"2026-12-10", examDuration:"Till Submission Deadline" },
+    { id:"c4", num:4, name:"Information Technology Management", code:"MIT 8101", unit:3, lecturer:"", eir:"Josiah Yahaya", day:"Mondays", link:"https://meet.google.com/tgh-ygtn-rxh", materials:"", assessment:"CMA (Quiz)", examMode:"Proctored (MCQs)", examDate:"2026-12-04", examDuration:"9am - 8:59am (24hrs)" },
+    { id:"c5", num:5, name:"Network Architecture and Protocols", code:"MIT 8105", unit:3, lecturer:"", eir:"", day:"Tuesdays", link:"https://meet.google.com/jwr-qntq-dzi", materials:"", assessment:"Individual Personal Project", examMode:"Proctored (Essay)", examDate:"2026-12-11", examDuration:"9am - 8:59am (24hrs)" },
+    { id:"c6", num:6, name:"Software Development Lifecycle", code:"MIT 8107", unit:3, lecturer:"", eir:"Adora Nwodo", day:"Wednesdays", link:"https://meet.google.com/mfb-arzd-qzn", materials:"", assessment:"CMA (MCQ)", examMode:"Proctored (Essay)", examDate:"2026-12-12", examDuration:"9am - 8:59am (24hrs)" }
+  ],
+  classes: [
+    { id:"l1", courseId:"c1", date:"2026-09-12", time:"11:00am - 12:30pm", eir:false },
+    { id:"l2", courseId:"c1", date:"2026-10-09", time:"5:00pm - 6:30pm", eir:false },
+    { id:"l3", courseId:"c1", date:"2026-11-07", time:"11:00am - 12:30pm", eir:false },
+    { id:"l4", courseId:"c2", date:"2026-10-02", time:"5:00pm - 6:30pm", eir:false },
+    { id:"l5", courseId:"c2", date:"2026-10-24", time:"1:00pm - 2:30pm", eir:false },
+    { id:"l6", courseId:"c2", date:"2026-11-21", time:"1:00pm - 2:30pm", eir:false },
+    { id:"l7", courseId:"c3", date:"2026-09-26", time:"11:00am - 12:30pm", eir:false },
+    { id:"l8", courseId:"c3", date:"2026-10-17", time:"11:00am - 12:30pm", eir:true },
+    { id:"l9", courseId:"c4", date:"2026-09-11", time:"5:00pm - 6:30pm", eir:false },
+    { id:"l10", courseId:"c4", date:"2026-10-16", time:"5:00pm - 6:30pm", eir:true },
+    { id:"l11", courseId:"c4", date:"2026-10-23", time:"5:00pm - 6:30pm", eir:false },
+    { id:"l12", courseId:"c5", date:"2026-09-12", time:"1:00pm - 2:30pm", eir:false },
+    { id:"l13", courseId:"c5", date:"2026-10-10", time:"11:00am - 12:30pm", eir:false },
+    { id:"l14", courseId:"c5", date:"2026-11-07", time:"1:00pm - 2:30pm", eir:false },
+    { id:"l15", courseId:"c6", date:"2026-09-25", time:"5:00pm - 6:30pm", eir:false },
+    { id:"l16", courseId:"c6", date:"2026-11-06", time:"5:00pm - 6:30pm", eir:true },
+    { id:"l17", courseId:"c6", date:"2026-11-20", time:"5:00pm - 6:30pm", eir:false },
+    { id:"lf1", courseId:"c1", date:"2026-11-24", time:"", eir:false, final:true },
+    { id:"lf5", courseId:"c5", date:"2026-11-24", time:"", eir:false, final:true },
+    { id:"lf2", courseId:"c2", date:"2026-11-26", time:"", eir:false, final:true },
+    { id:"lf3", courseId:"c3", date:"2026-11-26", time:"", eir:false, final:true },
+    { id:"lf4", courseId:"c4", date:"2026-11-23", time:"", eir:false, final:true },
+    { id:"lf6", courseId:"c6", date:"2026-11-25", time:"", eir:false, final:true }
+  ],
+  importantDates: [
+    { id:"d1", kind:"ca_window", title:"Continuous Assessment Window", start:"2026-09-14", end:"2026-11-15" },
+    { id:"d2", title:"Post Orientation Q&A Session", start:"2026-09-18", end:"" },
+    { id:"d8", title:"Ethics: Case Study Analysis, exam submission opens", start:"2026-11-02", end:"" },
+    { id:"d9", kind:"exam_window", title:"Semester examinations", start:"2026-12-04", end:"2026-12-11" }
+  ],
+  resources: [
+    { id:"r1", name:"Timetable", url:"https://docs.google.com/spreadsheets/d/1Ty2WX2PD_e7RAIccknn24e9bo45RD54mS7c78fQy_UY/edit?pli=1&gid=917378406#gid=917378406" },
+    { id:"r2", name:"LMS", url:"https://lms.miva.university/my/courses.php" },
+    { id:"r3", name:"Student Portal", url:"https://sis.miva.university/dashboard" },
+    { id:"r4", name:"CafeOne Booking", url:"https://miva.edu.ng/booking/" }
+  ],
+  infoItems: []
+};
+const $ = id => document.getElementById(id);
+let pass = '', db = null;
+const say = t => $('msg').textContent = t;
+async function call(action = 'load', payload = {}){
+  const r = await fetch(URL_ + '/rest/v1/rpc/admin_call', {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify({pass, action, payload})});
+  const d = await r.json();
+  if(!r.ok || d.error) throw new Error(d.error || d.message || 'Request failed.');
+  db = d; return d;
+}
+async function extra(new_secret){
+  const r = await fetch(URL_ + '/rest/v1/rpc/admin_extra', {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify({pass, new_secret})});
+  const d = await r.json();
+  if(!r.ok || d.error) throw new Error(d.error || 'Request failed.');
+  $('tickets').replaceChildren(...d.tickets.map(t => { const p = document.createElement('article'); p.textContent = t.email + ': ' + t.problem; return p; }));
+}
+const run = fn => async e => { e && e.preventDefault(); say(''); try{ await fn(e); }catch(x){ say(x.message); } };
+const items = () => $('section').value === 'amebo' ? db.posts : db.content[$('section').value] || [];
+const course = id => (db.content.courses || []).find(c => c.id === id);
+function btn(text, fn){ const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = fn; b.style.marginRight = '8px'; return b; }
+async function save(list){ await call('content_save', {key:$('section').value, items:list}); }
+function draw(){
+  $('edit').hidden = true;
+  $('list').replaceChildren(...items().map((it, n) => {
+    const el = document.createElement('article'), p = document.createElement('p');
+    p.textContent = [course(it.courseId)?.name, it.code, it.name || it.title, it.date].filter(Boolean).join(' · ');
+    const del = btn('Delete', run(async () => {
+      if(del.textContent === 'Delete'){ del.textContent = 'Tap again to delete'; return; }
+      if($('section').value === 'amebo') await call('post_delete', {id:it.id}); else await save(items().filter((_, k) => k !== n));
+      draw();
+    }));
+    el.append(p, btn('Edit', () => form(it, n)), del); return el;
+  }));
+}
+function form(it, n){
+  const sec = $('section').value, f = $('edit');
+  const sample = sec === 'amebo' ? {title:'', link:'', description:''} : (items()[0] || DEFAULT_DATA[sec][0]);
+  const keys = sec === 'amebo' ? Object.keys(sample) : Object.keys({...sample, ...it}).filter(k => k !== 'id' && k !== 'num');
+  if(sec === 'courses' && !keys.includes('semester')) keys.push('semester');
+  const fields = keys.map(k => {
+    const type = typeof sample[k];
+    const choices = k === 'courseId' ? (db.content.courses || []).map(c => [c.id, c.name])
+      : k === 'semesterId' || k === 'semester' ? (db.content.semesters || []).map(s => [s.id, s.name])
+      : type === 'boolean' ? [['true','Yes'], ['false','No']] : null;
+    const input = document.createElement(choices ? 'select' : 'input');
+    if(choices) input.append(...choices.map(([v, t]) => new Option(t, v)));
+    input.value = it?.[k] ?? (choices ? choices[0]?.[0] : '');
+    const label = document.createElement('label'); label.textContent = k; label.append(input);
+    return {k, type, input, label};
+  });
+  const submit = document.createElement('button'); submit.textContent = 'Save';
+  f.replaceChildren(...fields.map(x => x.label), submit, ' ', btn('Cancel', () => f.hidden = true));
+  f.onsubmit = run(async () => {
+    const out = {...it};
+    fields.forEach(x => { const v = x.input.value.trim(); out[x.k] = x.type === 'boolean' ? v === 'true' : x.type === 'number' ? Number(v) : v; });
+    if(sec === 'amebo') await call('post_save', out);
+    else {
+      const list = items().slice();
+      if(n === undefined){ out.id = sec[0] + Date.now(); if('num' in sample) out.num = list.length + 1; list.push(out); } else list[n] = out;
+      await save(list);
+    }
+    draw(); say('Saved.');
+  });
+  f.hidden = false; f.scrollIntoView();
+}
+$('login').onsubmit = run(async () => {
+  pass = $('pass').value.trim(); await call();
+  for(const key of ['semesters','courses','classes','importantDates','resources'])
+    if(!db.content[key]) await call('content_save', {key, items:DEFAULT_DATA[key]});
+  $('sem').replaceChildren(...(db.content.semesters || []).map((s, i) => new Option(s.name, i + 1))); $('sem').value = db.semester; $('login').hidden = true; $('panel').hidden = false; draw(); await extra();
+});
+$('section').onchange = draw;
+$('saveSecret').onclick = run(async () => { await extra($('secret').value); $('secret').value = ''; say('Secret changed.'); });
+$('add').onclick = () => form(null);
+$('sem').onchange = run(async () => { await call('semester', {value:$('sem').value}); say('Semester saved.'); });
+</script></body></html>

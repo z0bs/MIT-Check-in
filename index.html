@@ -365,16 +365,56 @@
       .day { font-size: 12px; }
       .pins, .critters, .code { max-width: 320px; }
     }
+
+    .topnav {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px;
+      margin: 0 0 28px; padding-top: 8px;
+    }
+    .topnav a {
+      color: var(--muted); font-size: 13px; letter-spacing: .12em;
+      text-transform: uppercase; text-decoration: none; font-weight: 500;
+      border-bottom: 2px solid transparent; padding-bottom: 2px;
+    }
+    .topnav a:hover { color: var(--ink); border-bottom-color: var(--gold); }
+    #checkin { padding-top: 18px; }
+    .lockwrap { margin: 18px auto 28px; }
+    /* Bubble sits above the lock so it no longer covers the greeting */
+    .bubble {
+      left: 50% !important; top: auto !important; bottom: calc(100% + 8px) !important;
+      width: min(220px, 90%) !important; margin-left: 0 !important;
+      transform: translateX(-50%) scale(.4) !important; transform-origin: 50% 100% !important;
+      border-radius: 14px 14px 14px 14px !important;
+      background: var(--cream) !important; border: 1px solid rgba(28,23,19,.2) !important;
+      font-size: 13px !important; line-height: 1.35 !important;
+      padding: 10px 14px !important; box-shadow: 0 6px 16px rgba(90,60,25,.18) !important;
+      text-align: center !important;
+    }
+    .lock.open .bubble {
+      opacity: 1 !important;
+      transform: translateX(-50%) scale(1) !important;
+      transition: opacity .25s ease 1.1s, transform .4s cubic-bezier(.2,1.4,.4,1) 1.1s !important;
+    }
+    /* Hide key after unlock settles */
+    .lock.open .key { animation: keyOut .4s ease 1.6s forwards; }
+    @keyframes keyOut {
+      to { opacity: 0; transform: translateX(10em) rotate(40deg); }
+    }
+    #opens[hidden],#seeWrap[hidden]{display:none!important}
+  #seeWrap{display:block;margin:6px auto 0}
+  #checkBtn:disabled:not(.busy){filter:grayscale(1);opacity:.45;cursor:not-allowed}
   </style>
 </head>
 <body>
-    <p class="sub" style="font-size: 3rem; font-weight: 700; text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; margin: 0;">UNDER RECONSTRUCTION FOR THE NEW  SEMESTER.<br>BE BACK SOON</p>
-
-  <!--------------- COMMENT START <div class="blob a"></div>
+  <div class="blob a"></div>
   <div class="blob b"></div>
   <div class="wrap">
     <section class="page on" id="checkin">
-      <p class="day" id="dayline">—</p>
+      <nav class="topnav" aria-label="Site">
+        <a href="#board">Leaderboard</a>
+        <a href="practice.html">Practice</a>
+        <a href="studyspace.html">StudySpace</a>
+        <a href="javascript:void(0)" id="newsOpen">What’s new</a>
+      </nav>
       <h1>Wagwan, <em id="hello"></em>.</h1>
       <p class="sub">Enter your four digit check-in pin.</p>
       <form id="checkForm">
@@ -444,15 +484,13 @@
           </div>
         </div>
         <div class="stack">
-          <button class="btn slim" type="submit" id="checkBtn"><span class="spin" aria-hidden="true"></span><span class="lbl">MIT check-in</span></button>
+          <p id="opens" hidden style="margin:0 0 10px;font-size:14px;opacity:.6;text-align:center"><span></span> <button type="button" class="alt" id="seeWrap" hidden><u>See your semester wrap</u></button></p>
+          <button class="btn slim" type="submit" id="checkBtn" disabled><span class="spin" aria-hidden="true"></span><span class="lbl">MIT check-in</span></button>
           <div class="links1">
             <button class="alt" type="button" data-go="register">New here? <u>Get a pin</u></button>
             <button class="alt" type="button" data-go="help">Lost pin?</button>
           </div>
-          <div class="links2">
-            <a href="practice.html">← practice questions</a>
-            <button type="button" data-go="board">leaderboard →</button>
-          </div>
+          
         </div>
         <p class="msg" id="checkMsg"></p>
       </form>
@@ -523,6 +561,7 @@
     <section class="page" id="board">
       <p class="day">MIT CHECK-IN</p>
       <h1>Mustard <em>leaderboard</em>.</h1>
+      <p style="margin:0 0 12px;font-weight:600">First semester Mustard: 👑 Edikan</p>
       <p class="sub">Highest check-in count</p>
       <div class="board-grid">
         <div class="viewport">
@@ -540,7 +579,8 @@
   <p class="foot" id="foot">Nigeria<small>© Zobs</small></p>
   <script>
     (function () {
-      const SCRIPT_URL = "https://mit-checkin.awzobs-38d.workers.dev";
+      const SCRIPT_URL = "https://ivltasbqyyndkvbnrrlf.supabase.co/rest/v1/rpc/checkin_api";
+      const SB_HEADERS = { apikey: "sb_publishable_46104Fi6Usuy1zlaIJAEsg_tP_4w3gj", "Content-Type": "application/json" };
       const FALLBACK_TZ = "Africa/Lagos";
       const FALLBACK_COUNTRY = "Nigeria";
       function greetForHour(hour) {
@@ -554,7 +594,8 @@
           hour: "numeric", hour12: false, timeZone
         }).format(now));
         document.getElementById("hello").textContent = greetForHour(hour);
-        document.getElementById("dayline").textContent = new Intl.DateTimeFormat("en-GB", {
+        const dayEl = document.getElementById("dayline");
+        if (dayEl) dayEl.textContent = new Intl.DateTimeFormat("en-GB", {
           weekday: "long", day: "numeric", month: "long", timeZone
         }).format(now);
         const foot = document.getElementById("foot");
@@ -610,7 +651,11 @@
         paintWheel(i, 0, true);
       }
       function setWheel(i, v) { vals[i] = v; paintWheel(i, 0, false); }
-      function resetWheels() { for (let i = 0; i < 4; i++) setWheel(i, 0); }
+      function resetWheels() {
+        let p = "";
+        try { p = localStorage.getItem("studyspace-pin-v1") || ""; } catch (e) {}
+        for (let i = 0; i < 4; i++) setWheel(i, /^\d{4}$/.test(p) ? Number(p[i]) : 0);
+      }
       wheels.forEach((w, i) => {
         let dragging = false, lastY = 0, acc = 0, moved = 0, slot = 1, lastWheel = 0;
         paintWheel(i, 0, false);
@@ -688,12 +733,14 @@
         try {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "checkin", pin: pin, feeling: document.getElementById("feelNote").value.trim() })
+            headers: SB_HEADERS,
+            body: JSON.stringify({ req: { action: "checkin", pin: pin, feeling: document.getElementById("feelNote").value.trim() } })
           });
           const data = await res.json();
           if (!data.ok) {
             msg.className = "msg bad";
             msg.textContent = data.error || "Could not check in.";
+            if (/end of the semester/i.test(data.error || "")) { try { localStorage.setItem("studyspace-pin-v1", pin); } catch (e) {} window.offerWrap(); }
             if (/already checked in/i.test(data.error || "")) {
               document.querySelector(".feel-wrap").style.display = "none";
             } else {
@@ -704,12 +751,16 @@
             return;
           }
           success = true;
+          if (data.final) setTimeout(function () { window.offerWrap(); }, 2500);
+          try { localStorage.setItem("studyspace-pin-v1", pin); } catch (e) {}
           document.querySelector(".feel-wrap").style.display = "none";
           msg.textContent = "";
           lbl.textContent = "Unlocking";
           lockEl.classList.add("keying");
           await sleep(1150);
-          document.getElementById("bubble").textContent = data.noteOnly
+          document.getElementById("bubble").textContent = data.final
+            ? "Final check-in. Congratulations, you made it to the end of the semester."
+            : data.noteOnly
             ? "Note saved for today."
             : "Successfully checked in for today, we go again tomorrow.";
           lockEl.classList.add("open");
@@ -722,7 +773,7 @@
           btn.classList.remove("busy");
         } catch (err) {
           msg.className = "msg bad";
-          msg.textContent = "Could not reach the Sheet.";
+          msg.textContent = "Could not reach the server.";
         } finally {
           if (!success) {
             btn.disabled = false;
@@ -791,11 +842,6 @@
           gmsg.textContent = "Select male or female.";
           return;
         }
-        if (secret !== "Mustard") {
-          msg.className = "msg bad";
-          msg.textContent = "Wrong group secret.";
-          return;
-        }
         document.getElementById("phone").value = phone;
         document.getElementById("email").value = email;
         btn.disabled = true;
@@ -804,7 +850,8 @@
         try {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "register", name: name, email: email, phone: phone, gender: gender, secret: secret })
+            headers: SB_HEADERS,
+            body: JSON.stringify({ req: { action: "register", name: name, email: email, phone: phone, gender: gender, secret: secret } })
           });
           const data = await res.json();
           if (!data.ok || !data.pin) {
@@ -818,7 +865,7 @@
           show("pinpage");
         } catch (err) {
           msg.className = "msg bad";
-          msg.textContent = "Could not reach the Sheet. Try again.";
+          msg.textContent = "Could not reach the server. Try again.";
         }
         btn.disabled = false;
       });
@@ -840,7 +887,8 @@
         try {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "forgot", email: email, secret: secret })
+            headers: SB_HEADERS,
+            body: JSON.stringify({ req: { action: "forgot", email: email, secret: secret } })
           });
           const data = await res.json();
           if (!data.ok || !data.pin) {
@@ -854,7 +902,7 @@
           show("pinpage");
         } catch (err) {
           msg.className = "msg bad";
-          msg.textContent = "Could not reach the Sheet.";
+          msg.textContent = "Could not reach the server.";
         }
         btn.disabled = false;
       });
@@ -881,7 +929,8 @@
         try {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "ticket", email: email, problem: problem })
+            headers: SB_HEADERS,
+            body: JSON.stringify({ req: { action: "ticket", email: email, problem: problem } })
           });
           const data = await res.json();
           if (!data.ok) {
@@ -895,7 +944,7 @@
           document.getElementById("ticketProblem").value = "";
         } catch (err) {
           msg.className = "msg bad";
-          msg.textContent = "Could not reach the Sheet.";
+          msg.textContent = "Could not reach the server.";
         }
         btn.disabled = false;
       });
@@ -1024,7 +1073,8 @@
         try {
           const res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "leaderboard" })
+            headers: SB_HEADERS,
+            body: JSON.stringify({ req: { action: "leaderboard" } })
           });
           const data = await res.json();
           if (!data.ok) {
@@ -1081,11 +1131,120 @@
           }
         } catch (err) {
           msg.className = "msg bad";
-          msg.textContent = "Could not reach the Sheet.";
+          msg.textContent = "Could not reach the server.";
           list.innerHTML = '<p class="empty">Board offline.</p>';
         }
       }
+      resetWheels();
     })();
-  </script> ---------------------------------------------------------- COMMENT  END -->
+  </script>
+<div id="news" hidden style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:400;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.5">
+  <b>What’s new</b>
+  <ul style="margin:8px 0 12px;padding-left:18px">
+    <li>Your PIN is saved on this device after you use it.</li>
+    <li>StudySpace shows your check-in days for each semester.</li>
+    <li>New materials and leaderboard news are in Amebo, inside StudySpace.</li>
+    <li>Second semester counts start from zero. First semester is still saved.</li>
+  </ul>
+  <button type="button" id="newsOk" style="border:0;border-radius:8px;padding:8px 18px;background:#c9a15b;color:#1c1713;font:inherit;cursor:pointer">Got it</button>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('news'), seen = false;
+  try{ seen = localStorage.getItem('news-2026-12') === '1'; }catch(e){}
+  box.hidden = seen || Date.now() > Date.parse('2027-01-22T00:00:00+01:00');
+  var o = document.getElementById('newsOpen'); if(o) o.onclick = function(){ box.hidden = false; };
+  document.getElementById('newsOk').onclick = function(){ box.hidden = true; try{ localStorage.setItem('news-2026-12','1'); }catch(e){} };
+})();
+</script>
+<style>
+#wrapAsk,#wrapView{position:fixed;z-index:500;background:#1c1713;color:#f6ecd5;text-align:center}
+#wrapAsk{left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;border-radius:10px;padding:18px}
+#wrapView{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#wrapAsk[hidden],#wrapView[hidden]{display:none}
+#wrapView img{max-width:100%;max-height:75vh;border-radius:10px}
+#wrapAsk button,#wrapView button{border:0;border-radius:8px;padding:10px 18px;margin:4px;background:#c9a15b;color:#1c1713;font:inherit;cursor:pointer}
+</style>
+<div id="wrapAsk" hidden><p>Take a walk down memory lane. See how your semester went.</p><button type="button" id="wrapOpen">Show me</button><button type="button" id="wrapLater">Later</button></div>
+<div id="wrapView" hidden><img id="wrapImg" alt=""><div><button type="button" id="wrapNext">Next</button><button type="button" id="wrapSave">Download</button><button type="button" id="wrapClose">Close</button></div></div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); }, cards = [], at = 0;
+  var chosen = ''; function pin(){ if(chosen) return chosen;  try{ return localStorage.getItem('studyspace-pin-v1') || ''; }catch(e){ return ''; } }
+  function card(title, parts){
+    var c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+    var x = c.getContext('2d'), y = 250;
+    x.fillStyle = '#e2cba8'; x.fillRect(0,0,1080,1350);
+    x.fillStyle = '#1c1713'; x.fillRect(0,0,1080,150);
+    x.fillStyle = '#f6ecd5'; x.font = '600 44px Outfit, sans-serif'; x.fillText(title, 80, 95);
+    x.fillStyle = '#1c1713';
+    parts.forEach(function(p){
+      x.font = (p[1] > 60 ? '700 ' : '400 ') + p[1] + 'px Outfit, sans-serif';
+      var line = '';
+      String(p[0]).split(/\s+/).forEach(function(w){
+        if(line && x.measureText(line + ' ' + w).width > 920){ x.fillText(line, 80, y); y += p[1]*1.25; line = w; }
+        else line = line ? line + ' ' + w : w;
+      });
+      x.fillText(line, 80, y); y += p[1]*1.25 + 30;
+    });
+    return c.toDataURL('image/png');
+  }
+  function show(){ $('wrapImg').src = cards[at]; $('wrapImg').alt = 'Semester wrap, card ' + (at+1) + ' of ' + cards.length; }
+  async function open(sem){
+    var res = await fetch('https://ivltasbqyyndkvbnrrlf.supabase.co/rest/v1/rpc/wrap_data', {method:'POST',
+      headers:{apikey:'sb_publishable_46104Fi6Usuy1zlaIJAEsg_tP_4w3gj','Content-Type':'application/json'}, body:JSON.stringify({attempt:pin(), sem:sem || null})});
+    var d = await res.json();
+    if(!res.ok || d.error){ chosen = ''; throw new Error(d.error || 'Could not load your wrap.'); }
+    try{ localStorage.setItem('studyspace-pin-v1', pin()); }catch(e){}
+    chosen = '';
+    await document.fonts.ready;
+    var label = (d.semester === 1 ? 'First' : 'Second') + ' semester';
+    cards = [
+      card(label, [[d.name, 80], ['You checked in', 48], [d.days, 260], [d.days === 1 ? 'day' : 'days', 48], ['Number ' + d.rank + ' on the leaderboard', 48]]),
+      card(label, [['Longest streak', 48], [d.streak + (d.streak === 1 ? ' day' : ' days'), 140], ['You showed up most on', 48], [(d.weekday || 'No day yet') + (d.weekday ? 's' : ''), 110]])
+    ];
+    var n = d.notes;
+    if(n.length){
+      var pick = n.length <= 5 ? n : [0,1,2,3,4].map(function(i){ return n[Math.round(i*(n.length-1)/4)]; });
+      var parts = [];
+      pick.forEach(function(m){
+        parts.push([new Date(m.day + 'T12:00').toLocaleDateString('en-GB', {day:'numeric', month:'long'}), 30]);
+        parts.push([m.note.length > 90 ? m.note.slice(0,90) + '…' : m.note, 40]);
+      });
+      cards.push(card('In your words', parts));
+    }
+    at = 0; show(); $('wrapAsk').hidden = true; $('wrapView').hidden = false;
+  }
+  function start(sem){ open(sem).catch(function(e){ alert(e.message); }); }
+  window.offerWrap = function(){ $('wrapAsk').hidden = false; };
+  $('wrapOpen').onclick = function(){ start(); };
+  $('wrapLater').onclick = function(){ $('wrapAsk').hidden = true; };
+  $('wrapClose').onclick = function(){ $('wrapView').hidden = true; };
+  $('wrapNext').onclick = function(){ at = (at+1) % cards.length; show(); };
+  $('wrapSave').onclick = function(){ var a = document.createElement('a'); a.href = cards[at]; a.download = 'semester-wrap-' + (at+1) + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+  if(location.search === '?wrapped') start(1);
+  var btn = $('checkBtn'), note = document.querySelector('.feel-wrap');
+  note.style.display = 'none';
+  function ready(){ btn.disabled = false; note.style.display = ''; }
+  fetch('https://ivltasbqyyndkvbnrrlf.supabase.co/rest/v1/rpc/checkin_status', {method:'POST',
+    headers:{apikey:'sb_publishable_46104Fi6Usuy1zlaIJAEsg_tP_4w3gj','Content-Type':'application/json'}, body:'{}'})
+  .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  .then(function(d){
+    if(d.open) return ready();
+    var p = $('opens'); p.querySelector('span').textContent = d.message; p.hidden = false;
+    var past = d.closed ? 0 : d.semester - 1;
+    var names = ['first', 'second', 'third', 'fourth'];
+    $('seeWrap').dataset.sem = past || '';
+    $('seeWrap').querySelector('u').textContent = d.closed ? 'See your semester wrap' : 'See ' + (names[past-1] || 'last') + ' semester wrap';
+    $('seeWrap').hidden = !d.closed && past < 1;
+  }).catch(ready);
+  $('seeWrap').onclick = function(){
+    var typed = [].map.call(document.querySelectorAll('#checkin [aria-valuenow]'), function(w){ return w.getAttribute('aria-valuenow'); }).join('');
+    chosen = /^\d{4}$/.test(typed) && typed !== '0000' ? typed : '';
+    if(!pin()){ var m = $('checkMsg'); m.className = 'msg'; m.textContent = 'Enter your PIN on the padlock first, then tap again.'; return; }
+    start(Number(this.dataset.sem) || null);
+  };
+})();
+</script>
 </body>
 </html>
