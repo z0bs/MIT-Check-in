@@ -576,7 +576,7 @@
       <button class="alt" type="button" data-go="checkin">Back to check-in</button>
     </section>
   </div>
-  <p class="foot" id="foot">Nigeria<small>© Zobs</small></p>
+  <p class="foot" id="foot"><small>© Zobs</small></p>
   <script>
     (function () {
       const SCRIPT_URL = "https://ivltasbqyyndkvbnrrlf.supabase.co/rest/v1/rpc/checkin_api";
@@ -599,7 +599,7 @@
           weekday: "long", day: "numeric", month: "long", timeZone
         }).format(now);
         const foot = document.getElementById("foot");
-        foot.innerHTML = (countryName || FALLBACK_COUNTRY) + "<small>© Zobs</small>";
+        foot.innerHTML = "<small>© Zobs</small>";
       }
       paintClock(FALLBACK_TZ, FALLBACK_COUNTRY);
       (async function locateByCountry() {
@@ -961,6 +961,7 @@
         box.style.overflowY = "auto";
         box.style.touchAction = "";
         box.scrollTop = 0;
+        box.style.maxHeight = track.children.length > 8 ? (track.children[8].offsetTop - track.children[0].offsetTop) + "px" : "";
         if (!track.children.length) return;
         const maxH = Math.max(...[...track.children].map((r) => r.offsetHeight || 1));
         if (track.offsetHeight - box.clientHeight < maxH) return;
@@ -1103,7 +1104,7 @@
             const fire = live > 1 ? ' <span class="fire" aria-label="streak">🔥</span>' : '';
             const streakLine = live > 1
               ? '<span class="streak">' + live + ' day streak</span>'
-              : (ended > 1 ? '<span class="streak ended">Streak ended</span>' : '');
+              : '';
             return '<div class="row' + (i === 0 ? ' top' : '') + '" style="animation-delay:' + (i % 20) * 0.06 + 's">' +
               '<div class="rank">' + String(i + 1).padStart(2, "0") + '.</div>' +
               '<div class="who"><div class="name">' + esc(r.name) + fire + '</div>' +
@@ -1138,13 +1139,14 @@
       resetWheels();
     })();
   </script>
-<div id="news" hidden style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:400;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.5">
+<div id="news" hidden style="position:fixed;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:400;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.5">
   <b>What’s new</b>
   <ul style="margin:8px 0 12px;padding-left:18px">
+    <li>StudySpace is new. See classes, materials and updates in one place.</li>
     <li>Your PIN is saved on this device after you use it.</li>
-    <li>StudySpace shows your check-in days for each semester.</li>
-    <li>New materials and leaderboard news are in Amebo, inside StudySpace.</li>
-    <li>Second semester counts start from zero. First semester is still saved.</li>
+    <li>New materials and board news are posted in Amebo, inside StudySpace.</li>
+    <li>We will never ask for your Miva University password. Your school email is only to confirm you’re a student. You then get a PIN to use here.</li>
+    <li>Check-in is closed for now. It opens on 8 January, when second semester starts, and counts start from zero.</li>
   </ul>
   <button type="button" id="newsOk" style="border:0;border-radius:8px;padding:8px 18px;background:#c9a15b;color:#1c1713;font:inherit;cursor:pointer">Got it</button>
 </div>
@@ -1153,7 +1155,9 @@
   var box = document.getElementById('news'), seen = false;
   try{ seen = localStorage.getItem('news-2026-12') === '1'; }catch(e){}
   box.hidden = seen || Date.now() > Date.parse('2027-01-22T00:00:00+01:00');
-  var o = document.getElementById('newsOpen'); if(o) o.onclick = function(){ box.hidden = false; };
+  var o = document.getElementById('newsOpen'); var place = function(){ if(o) box.style.top = Math.max(16, o.getBoundingClientRect().bottom + 8) + 'px'; };
+  place();
+  if(o) o.onclick = function(){ place(); box.hidden = false; };
   document.getElementById('newsOk').onclick = function(){ box.hidden = true; try{ localStorage.setItem('news-2026-12','1'); }catch(e){} };
 })();
 </script>
@@ -1173,11 +1177,15 @@
   var chosen = ''; function pin(){ if(chosen) return chosen;  try{ return localStorage.getItem('studyspace-pin-v1') || ''; }catch(e){ return ''; } }
   function card(title, parts){
     var c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
-    var x = c.getContext('2d'), y = 250;
+    var x = c.getContext('2d'), y = 220;
     x.fillStyle = '#e2cba8'; x.fillRect(0,0,1080,1350);
     x.fillStyle = '#1c1713'; x.fillRect(0,0,1080,150);
+    x.fillStyle = 'rgba(201,161,91,.45)'; x.beginPath(); x.ellipse(1070,230,230,170,-.5,0,7); x.fill();
+    x.fillStyle = 'rgba(122,74,58,.18)'; x.beginPath(); x.ellipse(0,1300,260,190,.6,0,7); x.fill();
+    var colors = ['#c9a15b','#7a4a3a','#1c1713','#f6ecd5'];
+    for(var i = 0; i < 70; i++){ x.save(); var q = function(k){ var v = Math.sin((i+1)*k) * 43758.5453; return v - Math.floor(v); }; x.translate((i % 2 ? 1015 : 10) + q(12.9) * 55, 170 + q(78.2) * 960); x.rotate(i); x.fillStyle = colors[i % 4]; x.fillRect(-9,-4,18,8); x.restore(); }
     x.fillStyle = '#f6ecd5'; x.font = '600 44px Outfit, sans-serif'; x.fillText(title, 80, 95);
-    x.fillStyle = '#1c1713';
+    x.fillStyle = '#1c1713'; x.textBaseline = 'top';
     parts.forEach(function(p){
       x.font = (p[1] > 60 ? '700 ' : '400 ') + p[1] + 'px Outfit, sans-serif';
       var line = '';
@@ -1187,6 +1195,11 @@
       });
       x.fillText(line, 80, y); y += p[1]*1.25 + 30;
     });
+    x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = '#1c1713';
+    x.font = '700 72px Outfit, sans-serif'; x.fillText('Mustard', 1010, 1262);
+    x.strokeStyle = '#f2b705'; x.lineCap = 'round';
+    x.lineWidth = 14; x.beginPath(); x.moveTo(735,1312); x.bezierCurveTo(830,1285,920,1290,1025,1270); x.stroke();
+    x.lineWidth = 7; x.beginPath(); x.moveTo(800,1328); x.quadraticCurveTo(900,1308,990,1302); x.stroke();
     return c.toDataURL('image/png');
   }
   function show(){ $('wrapImg').src = cards[at]; $('wrapImg').alt = 'Semester wrap, card ' + (at+1) + ' of ' + cards.length; }
@@ -1200,12 +1213,12 @@
     await document.fonts.ready;
     var label = (d.semester === 1 ? 'First' : 'Second') + ' semester';
     cards = [
-      card(label, [[d.name, 80], ['You checked in', 48], [d.days, 260], [d.days === 1 ? 'day' : 'days', 48], ['Number ' + d.rank + ' on the leaderboard', 48]]),
+      card(label, [[d.name, 80], ['You checked in', 48], [d.days, 260], [d.days === 1 ? 'day' : 'days', 48], ['You finished ' + d.rank + (['th','st','nd','rd'][d.rank % 100 > 10 && d.rank % 100 < 14 ? 0 : d.rank % 10] || 'th') + ' this semester', 56]]),
       card(label, [['Longest streak', 48], [d.streak + (d.streak === 1 ? ' day' : ' days'), 140], ['You showed up most on', 48], [(d.weekday || 'No day yet') + (d.weekday ? 's' : ''), 110]])
     ];
     var n = d.notes;
     if(n.length){
-      var pick = n.length <= 5 ? n : [0,1,2,3,4].map(function(i){ return n[Math.round(i*(n.length-1)/4)]; });
+      var pick = n.length <= 4 ? n : [0,1,2,3].map(function(i){ return n[Math.round(i*(n.length-1)/3)]; });
       var parts = [];
       pick.forEach(function(m){
         parts.push([new Date(m.day + 'T12:00').toLocaleDateString('en-GB', {day:'numeric', month:'long'}), 30]);
@@ -1241,7 +1254,7 @@
   $('seeWrap').onclick = function(){
     var typed = [].map.call(document.querySelectorAll('#checkin [aria-valuenow]'), function(w){ return w.getAttribute('aria-valuenow'); }).join('');
     chosen = /^\d{4}$/.test(typed) && typed !== '0000' ? typed : '';
-    if(!pin()){ var m = $('checkMsg'); m.className = 'msg'; m.textContent = 'Enter your PIN on the padlock first, then tap again.'; return; }
+    if(!pin()){ var m = $('checkMsg'); m.className = 'msg'; m.textContent = 'Enter your PIN and try again.'; return; }
     start(Number(this.dataset.sem) || null);
   };
 })();
