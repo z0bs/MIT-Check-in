@@ -403,6 +403,7 @@
     #opens[hidden],#seeWrap[hidden]{display:none!important}
   #seeWrap{display:block;margin:6px auto 0}
   #checkBtn:disabled:not(.busy){filter:grayscale(1);opacity:.45;cursor:not-allowed}
+    #notYou[hidden]{display:none!important}
   </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -497,6 +498,8 @@
           
         </div>
         <p class="msg" id="checkMsg"></p>
+        <p id="notYou" hidden style="text-align:center;margin:10px 0 0"><button type="button" class="alt" onclick="window.signOutDevice()"><u>Not you? Sign out of this phone</u></button></p>
+      <script>try{ if(localStorage.getItem('studyspace-pin-v1')) document.getElementById('notYou').hidden = false; }catch(e){}</script>
       </form>
     </section>
 

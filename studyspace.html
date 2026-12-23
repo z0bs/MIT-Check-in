@@ -643,7 +643,7 @@
     <div class="side-head">
       <div class="side-title">MIT StudySpace</div>
       <div class="side-sub"><select id="semSelect" aria-label="Semester in view"></select></div>
-      <div class="me" id="me" hidden><b id="meName"></b><small id="meDays"></small><button type="button" id="renameBtn" style="background:none;border:0;padding:4px 0;color:inherit;opacity:.7;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer">Change name</button></div>
+      <div class="me" id="me" hidden><b id="meName"></b><small id="meDays"></small><button type="button" id="renameBtn" style="background:none;border:0;padding:4px 0;color:inherit;opacity:.7;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer">Change name</button><br><button type="button" id="signOutBtn" style="background:none;border:0;padding:2px 0;color:inherit;opacity:.7;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer">Sign out</button></div>
     </div>
     <nav id="nav">
       <button class="nav-btn" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>Today</button>
@@ -1390,6 +1390,7 @@ async function checkSecret(v){
   if(!res.ok) throw new Error('check failed');
   return await res.json(); // {name, days}, or null for a wrong PIN
 }
+document.getElementById('signOutBtn').addEventListener('click', ()=> window.signOutDevice());
 document.getElementById('renameBtn').addEventListener('click', ()=>{
   const b = document.getElementById('renameBtn'), label = document.getElementById('meName');
   const input = document.createElement('input');
@@ -1438,12 +1439,13 @@ async function setupGate(){
   let saved = null;
   try{ saved = localStorage.getItem(GATE_KEY); }catch(e){}
   if(!saved) return;
-  gate.classList.add('hide');
+  err.textContent = 'Checking…';
   try{
     const p = await checkSecret(saved);
-    if(p) showMe(p);
-    else { localStorage.removeItem(GATE_KEY); gate.classList.remove('hide'); }
-  }catch(e){ /* offline: keep the remembered visitor in */ }
+    err.textContent = '';
+    if(p){ showMe(p); gate.classList.add('hide'); }
+    else localStorage.removeItem(GATE_KEY);
+  }catch(e){ err.textContent = 'Check your connection and reload.'; }
 }
 
 function badge(){
