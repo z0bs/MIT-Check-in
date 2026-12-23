@@ -544,6 +544,25 @@
   .contact{margin-top:10px;} .contact p{margin:8px 0 2px;} a.sbtn{display:inline-block; text-decoration:none;}
   .seed{box-sizing:border-box; width:100%; overflow-wrap:anywhere;} .seed input{box-sizing:border-box; max-width:100%; margin-right:8px;}
   .stat span{min-width:0;} .stat select,.stat b{flex-shrink:0;}
+  .seed{max-width:760px; padding-bottom:60px;} .seed h3{margin:26px 0 8px;} .seed section{padding:20px 0;}
+  .seed .tab,.seed .sub{display:flex; flex-wrap:wrap; gap:8px; margin:26px 0 8px;}
+  .seed .tab button{font-family:inherit; font-size:19px; font-weight:600; background:none; border:0; border-bottom:3px solid transparent; padding:8px 4px; margin-right:18px; color:var(--ink); cursor:pointer;}
+  .seed .tab button.on{border-color:var(--gold);}
+  .seed .sub button,.seed .soft,.pick button{font:inherit; font-size:14px; background:var(--panel); color:var(--ink); border:0; border-radius:8px; padding:9px 14px; cursor:pointer;}
+  .seed .sub button.on,.pick button.on{background:var(--ink); color:var(--cream);}
+  .seed i{display:inline-grid; place-items:center; min-width:19px; height:19px; margin-left:7px; border-radius:10px; background:#c0392b; color:#fff; font:700 11px/1 sans-serif;}
+  #view .seed .btn{margin:14px 10px 0 0; display:inline-block; text-decoration:none;} .seed .soft{margin:14px 10px 0 0;} .seed .leave{margin-top:30px;}
+  .seed input{display:block; width:100%; max-width:420px; margin:14px 0 0; padding:13px 14px;}
+  .seed .box{background:var(--panel); border-radius:12px; padding:22px; margin:26px 0;} .seed .box h3{margin-top:0;} .seed .box input{background:var(--cream);}
+  .seed details{background:var(--panel); border-radius:12px; padding:0 18px; margin:14px 0;}
+  .seed details[open]{padding-bottom:20px;}
+  .seed summary{display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px 0; cursor:pointer;}
+  .seed summary b::before{content:"›"; display:inline-block; width:18px; transition:transform .2s;} .seed details[open] summary b::before{transform:rotate(90deg);}
+  .course{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 14px; padding:12px 0; border-top:1px solid rgba(28,23,19,.14); font-size:15px;}
+  .pick{display:flex; flex-wrap:wrap; gap:4px;} .pick button{font-size:13px; padding:7px 10px; background:rgba(28,23,19,.07);}
+  .chip{font-size:13px; padding:5px 10px; border-radius:8px; background:rgba(28,23,19,.08);} .chip.completed{background:var(--ink); color:var(--cream);} .chip.started{background:var(--gold);}
+  .seed section small{display:block; margin-top:4px;} .seed section.fresh{font-weight:700;}
+  @media(max-width:600px){ .seed .sub button{flex:1; padding:9px 6px;} }
 </style>
 </head>
 <body>
@@ -1157,7 +1176,19 @@ function syncExamWindow(){
   w.auto = true; w.start = dates[0]; w.end = dates[dates.length-1];
 }
 
-let SEED = null, seedTab = 'seeds', seedMsg = '';
+let SEED = null, seedTab = 'seeds', seedSub = 'mine', seedMsg = '', seedRaw = '', confirmLeave = false;
+const seedOpen = new Set();
+function seenSet(){ try{ return new Set(JSON.parse(localStorage.getItem('seed-seen') || '[]')); }catch(e){ return new Set(); } }
+function updates(){
+  const d = SEED, seen = seenSet(), out = [];
+  (d.log || []).filter(l => l.status !== 'Waiting').forEach(l => out.push({key:'r'+l.id, text:l.name + (l.status === 'Accepted' ? ' accepted your request' : ' declined your request'), at:l.at}));
+  d.nudges.forEach(n => out.push({key:'n'+n.name+n.day, text:n.name + ' nudged you', at:n.day}));
+  d.members.forEach(m => {
+    if(m.asksMe) out.push({key:'a'+m.id, text:m.name + ' asked for your WhatsApp'});
+    if(m.theirs) out.push({key:'w'+m.id, text:m.name + ' shared their WhatsApp with you'});
+  });
+  return out.map(u => ({...u, fresh:!seen.has(u.key)}));
+}
 async function seed(action, data){
   if(!SB_ON) return;
   try{
@@ -1165,62 +1196,91 @@ async function seed(action, data){
       body:JSON.stringify({attempt:localStorage.getItem(GATE_KEY) || '', action:action || 'state', data:data || {}})});
     const d = await res.json();
     if(!res.ok || d.error) seedMsg = d.error || 'Could not reach Mustard seed.';
-    else { SEED = d; seedMsg = d.notice || ''; }
+    else {
+      const raw = JSON.stringify(d);
+      seedMsg = d.notice || '';
+      if(!action && raw === seedRaw) return; // nothing new, leave the page alone
+      SEED = d; seedRaw = raw;
+    }
   }catch(e){ seedMsg = 'Could not reach Mustard seed.'; }
-  const dot = !!SEED && (SEED.incoming.length > 0 || SEED.members.some(m => m.asksMe) || SEED.nudges.some(n => !n.seen));
+  const dot = !!SEED && (SEED.incoming.length > 0 || updates().some(u => u.fresh));
   document.querySelectorAll('[data-view="seed"], #menuToggle').forEach(el => el.classList.toggle('has-dot', dot));
-  if(currentView === 'seed') render();
+  const busy = !action && document.activeElement && document.activeElement.matches('.seed input');
+  if(currentView === 'seed' && !busy) render(); else if(busy) seedRaw = '';
 }
-function sbtn(text, action, data){ return '<button class="sbtn" data-seed="' + action + '" data-arg="' + esc(JSON.stringify(data || {})) + '">' + text + '</button>'; }
+function sbtn(text, action, data, soft){ return '<button type="button" class="' + (soft ? 'soft' : 'btn') + '" data-seed="' + action + '" data-arg="' + esc(JSON.stringify(data || {})) + '">' + text + '</button>'; }
+function tabbar(attr, list, on){ return '<div class="' + attr + '">' + list.map(t => '<button type="button" class="' + (on === t[0] ? 'on' : '') + '" data-' + attr + '="' + t[0] + '">' + t[1] + (t[2] ? '<i>' + t[2] + '</i>' : '') + '</button>').join('') + '</div>'; }
 function contactHTML(m){
   let h = '<div class="contact">';
-  if(m.theirs){
-    const n = m.theirs.replace(/\D/g,'').replace(/^0/,'234');
-    h += '<a class="sbtn" href="https://wa.me/' + n + '" target="_blank" rel="noopener">WhatsApp ' + esc(m.name) + '</a>';
-  } else h += m.iAsked ? '<small>You asked for their WhatsApp</small>' : sbtn('Ask for WhatsApp','ask',{to:m.id});
-  if(m.shared) h += '<p><small>You’ve shared your number with them.</small> ' + sbtn('Stop sharing','unshare',{to:m.id}) + '</p>';
-  else h += (m.asksMe ? '<p><b>' + esc(m.name) + ' asked for your WhatsApp.</b></p>' : '<p>Share my WhatsApp</p>')
-    + '<input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Another number (optional)" aria-label="Another number">'
-    + sbtn('Share','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id}) : '')
-    + '<p><small>Leave the box empty to share the number you registered with. Only ' + esc(m.name) + ' will see it.</small></p>';
+  if(m.theirs) h += '<a class="btn" href="https://wa.me/' + m.theirs.replace(/\D/g,'').replace(/^0/,'234') + '" target="_blank" rel="noopener">WhatsApp ' + esc(m.name) + '</a>';
+  else h += m.iAsked ? '<small>You asked for their WhatsApp</small>' : sbtn('Ask for WhatsApp','ask',{to:m.id},true);
+  if(m.shared) h += '<p><small>You’ve shared your number with them.</small></p>' + sbtn('Stop sharing','unshare',{to:m.id},true);
+  else h += '<p><b>Share my WhatsApp</b></p><input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Another number (optional)" aria-label="Another number">'
+    + '<p><small>Leave it empty to share your registered number. Only ' + esc(m.name) + ' will see it.</small></p>' + sbtn('Share','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id},true) : '');
   return h + '</div>';
+}
+function memberHTML(m, courses){
+  const me = m.id === SEED.me.id, states = ['Not started','Started','Completed'];
+  const done = courses.filter(c => m.status[c.id] === 'Completed').length;
+  let body = courses.map(c => {
+    const v = m.status[c.id] || 'Not started';
+    return '<div class="course"><span>' + esc(c.name) + '</span>' + (me
+      ? '<div class="pick">' + states.map(o => '<button type="button" class="' + (o === v ? 'on' : '') + '" aria-pressed="' + (o === v) + '" data-seed="status" data-arg="' + esc(JSON.stringify({course:c.id, value:o})) + '">' + o + '</button>').join('') + '</div>'
+      : '<b class="chip ' + v.split(' ')[0].toLowerCase() + '">' + v + '</b>') + '</div>';
+  }).join('') || '<p>No courses added for this semester yet.</p>';
+  if(!me) body += '<div class="acts">' + (m.nudged ? '<small>Nudged today</small>' : sbtn('Nudge','nudge',{to:m.id})) + '</div>' + contactHTML(m);
+  return '<details data-member="' + m.id + '"' + (seedOpen.has(m.id) ? ' open' : '') + '><summary><b>' + esc(me ? 'You' : m.name) + '</b><small>' + done + ' of ' + courses.length + ' completed</small></summary>' + body + '</details>';
 }
 function renderSeed(){
   const head = headHTML('Mustard seed','Study partners who keep each other going');
-  const intro = '<p>Find an accountability partner or join a group of up to five people, known as a seed, keeping each other accountable.</p><p><b>How it works:</b> sign up with a short description. Your name appears under Open partners, people send you a request, and you accept or decline. Nobody is paired automatically.</p>';
+  const intro = '<p>You can find an accountability partner or join a group of up to five people, known as a seed, keeping each other accountable.</p><p><b>How it works:</b> join the open list, or send a request to someone on it. When a request is accepted, you’re in a seed together.</p>';
   if(!SEED){ setView(head + '<div class="seed">' + intro + '<p>' + esc(seedMsg || 'Loading…') + '</p></div>'); return; }
-  const d = SEED, courses = vCourses(), states = ['Not started','Started','Completed'];
+  const d = SEED, courses = vCourses(), ups = updates(), fresh = ups.filter(u => u.fresh).length;
   let h = intro + (seedMsg ? '<p role="status"><b>' + esc(seedMsg) + '</b></p>' : '');
-  h += d.nudges.map(n => '<p><b>' + esc(n.name) + ' nudged you</b> · ' + esc(n.day) + '</p>').join('');
-  h += d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> wants to study with you' + (q.note ? '<p>' + esc(q.note) + '</p>' : '<br>') + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false}) + '</section>').join('');
-  h += d.members.map(m => '<section><h3>' + esc(m.id === d.me.id ? 'You' : m.name) + '</h3>' + courses.map(c => {
-      const v = m.status[c.id] || 'Not started';
-      return '<label class="stat"><span>' + esc(c.name) + '</span>' + (m.id === d.me.id ? '<select data-course="' + esc(c.id) + '">' + states.map(o => '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' : '<b>' + esc(v) + '</b>') + '</label>';
-    }).join('') + (courses.length ? '' : '<p><small>No courses added for this semester yet.</small></p>') + (m.id === d.me.id ? sbtn('Leave seed','leave') : (m.nudged ? '<small>Nudged today</small>' : sbtn('Nudge','nudge',{to:m.id})) + contactHTML(m)) + '</section>').join('');
-  h += '<div class="tabs">' + [['seeds','Mustard seeds'],['open','Open partners']].map(t => '<button class="sbtn' + (seedTab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
-  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent</small>' : '<input data-note="' + to + '" placeholder="Add a note (optional)" maxlength="200">' + sbtn(label,'request',{to:to});
-  if(seedTab === 'open'){
-    h += d.me.seed ? '' : d.me.looking ? '<p><b>You’re signed up.</b> Others can now see you here and send you a request.</p>' + sbtn('Remove me from the list','looking',{value:false}) : '<input class="wide" data-about maxlength="200" placeholder="Describe yourself, e.g. I study at night"><br>' + sbtn('Sign up to find a partner','looking',{value:true});
-    h += d.open.map(o => '<section><h3>' + esc(o.name) + '</h3>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else has signed up yet. When someone does, they will be listed here.</p>';
+  h += tabbar('tab', [['seeds','Mustard seeds', d.incoming.length + fresh], ['open','Open partners']], seedTab);
+  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent, waiting for a reply</small>' : '<input data-note="' + to + '" placeholder="Note (optional)" maxlength="200" aria-label="Note">' + sbtn(label,'request',{to:to});
+  if(seedTab === 'seeds'){
+    h += tabbar('sub', [['mine','My seed'], ['requests','My requests', d.incoming.length], ['updates','Updates', fresh]], seedSub);
+    if(seedSub === 'mine'){
+      h += d.me.seed ? d.members.map(m => memberHTML(m, courses)).join('')
+        + (confirmLeave ? '<div class="box"><p>Leave this seed?</p>' + sbtn('Yes, leave','leave') + '<button type="button" class="soft" data-leave="no">Stay</button></div>' : '<button type="button" class="soft leave" data-leave="ask">Leave seed</button>')
+        : '<p>You’re not in a seed yet. Find someone under Open partners, or ask to join a seed below.</p>';
+      if(!d.me.seed) h += d.seeds.filter(x => x.size < 5).map(x => '<section><h3>' + esc(x.names) + '</h3><small>' + x.size + ' of 5</small>' + ask(x.to,'Ask to join') + '</section>').join('');
+    } else if(seedSub === 'requests'){
+      h += '<h3>Received</h3>' + (d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> sent you a request' + (q.note ? '<p>“' + esc(q.note) + '”</p>' : '') + '<div class="acts">' + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false},true) + '</div></section>').join('') || '<p>No new requests.</p>');
+      h += '<h3>Sent</h3>' + ((d.log || []).map(l => '<div class="course"><span>' + esc(l.name) + '</span><b class="chip">' + l.status + '</b></div>').join('') || '<p>You haven’t sent any requests.</p>');
+    } else {
+      h += ups.map(u => '<section' + (u.fresh ? ' class="fresh"' : '') + '>' + esc(u.text) + (u.at ? '<small>' + new Date(u.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + '</small>' : '') + '</section>').join('') || '<p>No updates yet.</p>';
+    }
   } else {
-    h += d.seeds.map(x => '<section><h3>' + esc(x.names) + '</h3><small>' + x.size + ' of 5</small><br>' + (d.me.seed || x.size >= 5 ? '' : ask(x.to,'Ask to join')) + '</section>').join('') || '<p>No seeds yet. A seed starts when two people become partners.</p>';
+    if(!d.me.seed) h += '<div class="box">' + (d.me.looking
+      ? '<h3>You’re on the open list</h3><p>Waiting for someone to pair with you.</p>' + sbtn('Remove me','looking',{value:false},true)
+      : '<h3>Open to connecting?</h3><input data-about maxlength="200" placeholder="About you (optional)" aria-label="About you (optional)"><br>' + sbtn('Join the open list','looking',{value:true})) + '</div>';
+    h += '<h3 class="people">People open to connect</h3>' + (d.open.map(o => '<section><b>' + esc(o.name) + '</b>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '<br>') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else is on the list yet.</p>');
   }
   setView(head + '<div class="seed">' + h + '</div>');
-  if(d.nudges.some(n => !n.seen)){ d.nudges.forEach(n => n.seen = true); seed('seen'); }
+  if(seedTab === 'seeds' && seedSub === 'updates' && fresh){
+    try{ localStorage.setItem('seed-seen', JSON.stringify(ups.map(u => u.key))); }catch(e){}
+    document.querySelectorAll('[data-view="seed"], #menuToggle').forEach(el => el.classList.toggle('has-dot', d.incoming.length > 0));
+    if(d.nudges.some(n => !n.seen)) seed('seen');
+  }
 }
-document.getElementById('view').addEventListener('click', e => {
-  const tab = e.target.closest('[data-tab]'), b = e.target.closest('[data-seed]');
+const viewEl = document.getElementById('view');
+viewEl.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]'), sub = e.target.closest('[data-sub]'), lv = e.target.closest('[data-leave]'), b = e.target.closest('[data-seed]');
   if(tab){ seedTab = tab.dataset.tab; render(); }
+  if(sub){ seedSub = sub.dataset.sub; render(); }
+  if(lv){ confirmLeave = lv.dataset.leave === 'ask'; render(); }
   if(!b) return;
-  const data = JSON.parse(b.dataset.arg), note = document.querySelector('[data-note="' + data.to + '"]'), phone = document.querySelector('[data-phone="' + data.to + '"]');
-  if(phone && b.dataset.seed === 'share') data.phone = phone.value;
-  if(note) data.note = note.value;
-  const about = document.querySelector('[data-about]'); if(about && b.dataset.seed === 'looking') data.about = about.value;
-  if(b.dataset.seed === 'leave' && b.textContent !== 'Tap again to leave'){ b.textContent = 'Tap again to leave'; return; }
-  b.disabled = true; seed(b.dataset.seed, data);
+  const data = JSON.parse(b.dataset.arg), q = s => document.querySelector(s);
+  if(b.dataset.seed === 'request') data.note = q('[data-note="' + data.to + '"]').value;
+  if(b.dataset.seed === 'share') data.phone = q('[data-phone="' + data.to + '"]').value;
+  if(b.dataset.seed === 'looking') data.about = q('[data-about]') ? q('[data-about]').value : '';
+  confirmLeave = false; b.disabled = true; seed(b.dataset.seed, data);
 });
-document.getElementById('view').addEventListener('change', e => { if(e.target.dataset.course) seed('status', {course:e.target.dataset.course, value:e.target.value}); });
+viewEl.addEventListener('toggle', e => { const id = Number(e.target.dataset.member); if(id) e.target.open ? seedOpen.add(id) : seedOpen.delete(id); }, true);
 document.getElementById('nav').addEventListener('click', e => { if(e.target.closest('[data-view="seed"]')) seed(); });
+setInterval(() => { if(!document.hidden && localStorage.getItem(GATE_KEY)) seed(); }, 20000);
 
 function render(){
   syncExamWindow();
