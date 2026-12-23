@@ -30,10 +30,10 @@
   }
   *{box-sizing:border-box;}
   body{
-    margin:0; min-height:100vh; color:var(--ink);
+    margin:0; min-height:100vh; min-height:100dvh; color:var(--ink);
     font-family:Outfit, system-ui, sans-serif; font-size:15px; line-height:1.55;
     background-color:var(--bg);
-    -webkit-font-smoothing:antialiased; overflow-x:clip;
+    -webkit-font-smoothing:antialiased; overflow-x:clip; overscroll-behavior-y:none;
   }
   body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; background-image:radial-gradient(rgba(28,23,19,.07) 1px, transparent 1.2px); background-size:18px 18px; transform:translateZ(0);}
   h1,h2,h3,h4,p{margin:0;}
@@ -43,7 +43,7 @@
   :focus-visible{outline:2px solid var(--gold-deep); outline-offset:2px;}
 
   .blob{position:fixed; pointer-events:none; z-index:0; transform:translateZ(0); will-change:transform;}
-  .blob.a{width:260px; height:260px; right:-90px; top:8%; background:var(--gold); opacity:.24; border-radius:62% 38% 55% 45% / 48% 58% 42% 52%;}
+  .blob.a{width:220px; height:220px; right:-50px; top:12%; background:var(--gold); opacity:.22; border-radius:62% 38% 55% 45% / 48% 58% 42% 52%;}
   .blob.c{width:240px; height:210px; right:-70px; bottom:-40px; background:#a3342a; opacity:.14; border-radius:55% 45% 60% 40% / 45% 55% 45% 55%;}
   .blob.b{width:190px; height:160px; left:-70px; bottom:12%; background:#7a4a3a; opacity:.12; border-radius:48% 52% 40% 60% / 60% 40% 60% 40%;}
 
@@ -58,7 +58,7 @@
   @keyframes pdot{0%,60%,100%{opacity:.25; transform:translateY(0);} 30%{opacity:1; transform:translateY(-4px);}}
 
   /* shell */
-  .app{position:relative; z-index:1;}
+  .app{position:relative; z-index:1; min-height:100vh; min-height:100dvh;}
   .topbar{
     position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:14px;
     padding:calc(14px + env(safe-area-inset-top,0px)) 20px 14px;
@@ -72,7 +72,7 @@
     position:fixed; inset:0 auto 0 0; width:var(--side-w); z-index:40;
     background:var(--panel); border-right:1px solid var(--line);
     display:flex; flex-direction:column;
-    transform:translateX(-100%); transition:transform .24s ease; overflow-y:auto; overscroll-behavior:contain;
+    transform:translateX(-100%); transition:transform .24s ease; overflow:hidden; overscroll-behavior:none;
   }
   .sidebar.open{transform:none; box-shadow:18px 0 44px rgba(28,23,19,.22);}
   .scrim{position:fixed; inset:0; background:rgba(28,23,19,.35); z-index:35; display:none;}
@@ -107,8 +107,8 @@
   .side-base::after{content:""; position:absolute; inset:0; background:var(--ink); border-top-left-radius:100% 100%; top:6px;}
 
   :root{--gx:22px; --band1:#f0dfc0; --band2:#e5d0aa; --gold-hi:#c9a15b; --chip:rgba(28,23,19,.08);}
-  main{padding:0 0 calc(90px + env(safe-area-inset-bottom,0px));}
-  #view{animation:viewIn .42s cubic-bezier(.22,1,.36,1);}
+  main{padding:0 0 calc(90px + env(safe-area-inset-bottom,0px)); overscroll-behavior-y:none;}
+  #view{animation:viewIn .42s cubic-bezier(.22,1,.36,1); overscroll-behavior-y:none;}
   @keyframes viewIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
 
   .course-filter{
@@ -193,9 +193,9 @@
   }
 
   /* headings */
-  .view-head{position:relative; overflow:hidden; padding:40px var(--gx) 34px;}
+  .view-head{position:relative; overflow:visible; padding:40px var(--gx) 34px;}
   @media(min-width:900px){.view-head{padding-top:64px; padding-bottom:40px;}}
-  .view-head::before{content:""; position:absolute; right:-80px; top:-90px; width:280px; height:280px; border-radius:50%; background:var(--gold); opacity:.3;}
+  .view-head::before{content:""; position:absolute; right:-60px; top:-70px; width:240px; height:240px; border-radius:50%; background:var(--gold); opacity:.28; pointer-events:none; z-index:0;}
   .view-head > *{position:relative;}
   .head-row{display:flex; align-items:baseline; justify-content:space-between; gap:8px 24px; flex-wrap:wrap;}
   .head-date{font-size:17px; color:var(--muted);}
@@ -239,12 +239,19 @@
   .row.course .links{margin-top:12px;}
   .glyph{width:38px; height:38px; flex-shrink:0; align-self:flex-start; margin-top:2px;}
   @media(max-width:719px){
-    .row{grid-template-columns:minmax(0,1fr); padding:18px var(--gx); gap:10px;}
-    .row.two{grid-template-columns:auto minmax(0,1fr); gap:14px 16px;}
-    .row.two-col{grid-template-columns:minmax(0,1fr);}
-    .glyph{width:30px; height:30px;}
+    .row{grid-template-columns:auto minmax(0,1fr); padding:16px var(--gx); gap:10px 14px; align-items:start;}
+    .row .side{grid-column:1 / -1; justify-content:flex-start; margin-top:2px;}
+    .row.one{grid-template-columns:minmax(0,1fr);}
+    .row.two{grid-template-columns:auto minmax(0,1fr); gap:10px 14px;}
+    .row.two-col{grid-template-columns:auto minmax(0,1fr);}
+    .row.course{grid-template-columns:auto minmax(0,1fr);}
+    .dbadge{width:52px; padding:6px 0;}
+    .dbadge .dd{font-size:20px;}
+    .dbadge .dw,.dbadge .dm{font-size:12px;}
+    .glyph{width:28px; height:28px;}
     .lead{min-width:0;}
-    .side{justify-content:flex-start;}
+    .title{font-size:16px;}
+    .meta{font-size:13.5px; gap:6px 14px; margin-top:8px;}
   }
 
   /* links, buttons, tags */
@@ -494,7 +501,7 @@
     .collapse-btn{border-radius:8px; transition:left .45s cubic-bezier(.4,0,.2,1);}
   }
   #gate{overflow:hidden;}
-  html{overflow-x:clip;}
+  html{overflow-x:clip; overscroll-behavior-y:none;}
   #gate .blob{position:absolute; pointer-events:none;}
   #gate .blob.a{width:180px; height:180px; right:-70px; top:12%; background:#c9a15b; opacity:.28; border-radius:62% 38% 55% 45% / 48% 58% 42% 52%;}
   #gate .blob.b{width:140px; height:120px; left:-60px; bottom:18%; background:#7a4a3a; opacity:.16; border-radius:48% 52% 40% 60% / 60% 40% 60% 40%;}
@@ -508,13 +515,17 @@
   .amebo .post{padding-bottom:14px; border-bottom:2px solid rgba(28,23,19,.35);}
   .amebo .post::after{content:""; display:block; width:40%; height:2px; margin:0 auto; position:relative; top:23px; background:rgba(28,23,19,.25);}
   .amebo .feed{gap:56px;}
-  .sidebar{background:#e8d4b1; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto;}
-  nav{flex:1 1 0; min-height:max-content; max-height:none; justify-content:space-evenly; padding-top:8px; padding-bottom:0;}
-  .nav-btn{padding-top:clamp(4px,1.1vh,12px); padding-bottom:clamp(4px,1.1vh,12px);}
-  .side-head{padding-top:2.4vh; padding-bottom:2vh;}
-  .sidebar .wave{margin-top:1vh; margin-bottom:1vh;}
-  .side-foot{padding-top:0; padding-bottom:1vh;} .ghost-btn{padding-top:1vh; padding-bottom:1vh; white-space:nowrap;}
-  .side-base{height:22px; flex-shrink:0;}
+  .sidebar{background:var(--bg); height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;}
+  nav{flex:1 1 0; min-height:0; max-height:none; overflow:hidden; justify-content:space-evenly; padding-top:6px; padding-bottom:0;}
+  .nav-btn{padding-top:clamp(3px,0.9vh,10px); padding-bottom:clamp(3px,0.9vh,10px); font-size:clamp(13px,2.8vw,15px);}
+  .nav-btn svg{width:20px; height:20px;}
+  .side-head{padding-top:calc(12px + env(safe-area-inset-top,0px)); padding-bottom:12px;}
+  .side-title{font-size:22px;}
+  .sidebar .wave{margin-top:4px; margin-bottom:2px; height:12px;}
+  .side-foot{padding-top:0; padding-bottom:calc(6px + env(safe-area-inset-bottom,0px)); flex-shrink:0;}
+  .ghost-btn{padding-top:clamp(3px,0.8vh,8px); padding-bottom:clamp(3px,0.8vh,8px); font-size:13.5px; white-space:nowrap;}
+  .ghost-btn svg{width:18px; height:18px;}
+  .side-base{height:16px; flex-shrink:0;}
   .has-dot::after{content:""; width:9px; height:9px; border-radius:50%; background:#c0392b; margin-left:auto; flex-shrink:0;}
   .amebo .post::after{content:none;} .amebo .feed{gap:30px;} .amebo .post{padding-bottom:12px; border-bottom-width:1px;}
   .amebo .post time{text-align:right; margin-top:14px;}
@@ -613,8 +624,7 @@
   @media(min-width:900px){ .guide p{column-count:2; column-gap:48px; column-rule:1px solid rgba(28,23,19,.22);} }
   .side-foot{gap:2px; padding:0 0 12px;}
   .side-foot .ghost-btn{width:100%; padding-left:32px;}
-  @media(min-width:900px){ .side-foot{padding-bottom:20px;} .name-row{margin-top:10px; padding-top:14px; border-top:1px solid rgba(28,23,19,.12);} }
-  .name-row{display:flex; gap:22px; padding:18px 32px 4px;}
+  .name-row{display:flex; gap:22px; padding:14px 32px 4px;}
   @media(min-width:900px) and (max-height:700px){ .side-foot .ghost-btn{padding-top:2px; padding-bottom:2px;} .name-row{padding-top:10px;} .nav-btn{padding-top:3px; padding-bottom:3px;} }
   .view-head::before{opacity:.5;}
   @media(max-width:899px){ .name-row{gap:40px; padding-top:20px; padding-bottom:8px;} .name-row .foot-link{font-size:13px;} }
@@ -1241,7 +1251,7 @@ const seedOpen = new Set();
 function seenSet(){ try{ return new Set(JSON.parse(localStorage.getItem('seed-seen') || '[]')); }catch(e){ return new Set(); } }
 function updates(){
   const seen = seenSet();
-  return (SEED.events || []).map(e => ({key:'e'+e.id, who:e.who, text:e.body, at:e.at, fresh:!e.mine && !seen.has('e'+e.id)}));
+  return (SEED.events || []).map(e => ({key:'e'+e.id, who:e.who, text:e.body, at:e.at, fresh:!e.mine && !e.seen && !seen.has('e'+e.id)}));
 }
 async function seed(action, data){
   if(!SB_ON) return;
@@ -1324,11 +1334,13 @@ function renderSeed(){
     }
   }
   setView(head + '<div class="seed">' + h + '</div>');
-  if(seedTab === 'seeds' && seedSub === 'updates' && fresh){
+  if(seedTab === 'seeds' && seedSub === 'updates'){
     try{ localStorage.setItem('seed-seen', JSON.stringify(ups.map(u => u.key))); }catch(e){}
     document.querySelectorAll('[data-view="seed"], #menuToggle').forEach(el => el.classList.toggle('has-dot', d.incoming.length > 0));
-    if(d.nudges.some(n => !n.seen)) seed('seen');
-    d.events.forEach(e => e.seen = true);
+    // Mark as seen on the server so other devices don't show the same items again
+    const needSeen = (d.nudges && d.nudges.some(n => !n.seen)) || (d.events && d.events.some(e => !e.mine && !e.seen));
+    if(needSeen || fresh) seed('seen');
+    (d.events || []).forEach(e => e.seen = true);
   }
 }
 const viewEl = document.getElementById('view');
@@ -1458,8 +1470,12 @@ function showMe(p){
   me.hidden = !(p && p.name);
   if(me.hidden) return;
   document.getElementById('meName').textContent = document.getElementById('meName').dataset.name = p.name;
-  const n = x => x + (x === 1 ? ' day' : ' days');
-  
+  // Cross-device: last Amebo post this account already read
+  if(p && p.amebo_seen != null){
+    ameboSeenRemote = Math.max(ameboSeenRemote || 0, Number(p.amebo_seen) || 0);
+    try{ localStorage.setItem('amebo-seen', String(Math.max(getAmeboSeen(), ameboSeenRemote))); }catch(e){}
+    badge();
+  }
 }
 async function setupGate(){
   const gate = document.getElementById('gate'), err = document.getElementById('gateErr');
@@ -1505,9 +1521,29 @@ async function setupGate(){
   }catch(e){ err.textContent = 'Check your connection and reload.'; }
 }
 
+let ameboSeenRemote = 0;
+function getAmeboSeen(){
+  let local = 0; try{ local = Number(localStorage.getItem('amebo-seen')) || 0; }catch(e){}
+  return Math.max(local, ameboSeenRemote || 0);
+}
+function setAmeboSeen(id){
+  if(!id) return;
+  ameboSeenRemote = Math.max(ameboSeenRemote || 0, id);
+  try{ localStorage.setItem('amebo-seen', String(ameboSeenRemote)); }catch(e){}
+  // Persist on the account so other devices pick it up
+  const tok = localStorage.getItem(GATE_KEY) || '';
+  if(!tok || !SB_ON) return;
+  fetch(SUPABASE_URL + '/rest/v1/rpc/set_amebo_seen', {
+    method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'},
+    body:JSON.stringify({attempt:tok, last_id:ameboSeenRemote})
+  }).catch(function(){});
+}
 function badge(){
-  let seen = 0; try{ seen = Number(localStorage.getItem('amebo-seen')) || 0; }catch(e){}
-  if(currentView === 'info' && AMEBO.length){ seen = Math.max(...AMEBO.map(p => p.id)); try{ localStorage.setItem('amebo-seen', seen); }catch(e){} }
+  let seen = getAmeboSeen();
+  if(currentView === 'info' && AMEBO.length){
+    const maxId = Math.max(...AMEBO.map(p => p.id));
+    if(maxId > seen){ setAmeboSeen(maxId); seen = maxId; }
+  }
   const n = AMEBO.filter(p => p.id > seen).length, btn = document.querySelector('.nav-btn[data-view="info"]');
   if(n) btn.dataset.count = n; else delete btn.dataset.count;
 }
