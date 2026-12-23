@@ -8,7 +8,7 @@
   function put(k){ try{ localStorage.setItem(k, '1'); }catch(e){} }
   if(canPush) navigator.serviceWorker.register('sw.js').catch(function(){});
   function show(){
-    var pin = get('studyspace-pin-v1'), news = document.getElementById('news');
+    var pin = get(document.getElementById('nav') ? 'studyspace-session' : 'studyspace-pin-v1'), news = document.getElementById('news');
     var wantInstall = phone && !installed && !get('a2hs2');
     var wantAlerts = canPush && pin && (installed || !phone) && Notification.permission === 'default' && !get('alerts-no');
     var home = !document.getElementById('nav');

@@ -36,7 +36,7 @@ details{background:#ecdab5;border-radius:8px;margin:12px 0;padding:0 16px} summa
   <input id="secret" placeholder="New group secret"><button type="button" id="saveSecret">Change secret</button>
   <h2>Reported problems</h2><div id="tickets"></div>
   <h2>Help a student</h2>
-  <input id="helpEmail" type="email" placeholder="Their school email"><button type="button" id="helpBtn">Show PIN and reset recovery word</button>
+  <input id="helpEmail" type="email" placeholder="Their school email"><button type="button" id="helpBtn">Show PIN and reset password</button>
   <p id="helpOut" role="status"></p>
   <h2>Your password</h2>
   <input id="newPass" type="password" autocomplete="new-password" minlength="8" placeholder="New password, at least 8 characters"><button type="button" id="savePass">Save password</button>
@@ -193,7 +193,7 @@ $('helpBtn').onclick = run(async () => {
   const r = await fetch(URL_ + '/rest/v1/rpc/admin_help', {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify({pass, email:$('helpEmail').value})});
   const d = await r.json();
   if(!r.ok || d.error) throw new Error(d.error || 'Request failed.');
-  $('helpOut').textContent = d.name + '’s PIN is ' + d.pin + '. They will choose a new recovery word next time they use it.';
+  $('helpOut').textContent = d.name + '’s PIN is ' + d.pin + '. They can set a new password in StudySpace with that PIN.';
 });
 $('signOut').onclick = () => { keep(''); location.reload(); };
 $('login').onsubmit = run(async () => {

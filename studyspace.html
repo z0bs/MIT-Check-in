@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="guard.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MIT StudySpace</title>
@@ -600,6 +599,7 @@
   .contact .btn, .contact .soft{display:inline-block;} .contact input{margin-top:6px;}
   #view .seed .srow{grid-template-columns:1fr minmax(0,auto); align-items:start;} .seed .srow .side{display:flex; flex-direction:column; align-items:flex-end; text-align:right; max-width:170px;}
   .guide h3{margin-top:34px;}
+  #gate input[hidden]{display:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -612,13 +612,17 @@
   <div class="blob b" aria-hidden="true"></div>
   <div class="gate-card">
     <h2><span class="hl">MIT StudySpace</span></h2>
-    <p>Enter your PIN to get access.</p>
+    <p id="gateIntro">Sign in with your school email and password.</p>
     <form id="gateForm" data-has-link>
-      <input type="password" id="gateInput" autocomplete="off" placeholder="Your PIN" aria-label="Your PIN">
-      <button class="btn" type="submit">Enter</button>
+      <input type="email" id="gateEmail" required autocomplete="username" placeholder="School email" aria-label="School email">
+      <input type="password" id="gatePin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Your check-in PIN" aria-label="Your check-in PIN" hidden>
+      <input type="password" id="gateInput" required autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <button class="btn" type="submit" id="gateBtn">Sign in</button>
       <p class="err" id="gateErr"></p>
     </form>
-    <p style="margin:16px 0 0">No PIN? <a href="index.html#register" style="color:inherit;font-weight:700">Get a PIN</a></p>
+    <p style="margin:18px 0 0"><button type="button" id="firstTime" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">First time? Set your password</button></p>
+    <p style="margin:10px 0 0">No PIN? <a href="index.html#register" style="color:inherit;font-weight:700">Get a PIN</a></p>
+    <p style="margin:10px 0 0;font-size:13px;opacity:.7">Forgot your password? Ask your admin to reset it.</p>
   </div>
 </div>
 <div id="preloader">
@@ -1324,7 +1328,7 @@ document.getElementById('nav').addEventListener('click', e => { if(e.target.clos
 setInterval(() => { if(!document.hidden && localStorage.getItem(GATE_KEY)) seed(); }, 20000);
 
 function renderGuide(){
-  const parts = [["Checking in", "Your PIN is how the site knows you, so start on the check-in page. If you are new, tap Get a pin, fill in your details with your school email and you will be given a four digit PIN. When check-in is open, dial your PIN and tap MIT check-in, and you can add a short note about how you are feeling. Your device saves the PIN so you do not have to keep typing it, and the first time you also choose a recovery word that only you know. You need that word on a new phone, and if you forget your PIN, Lost pin will show it to you when you give your school email and the word. We will never ask for your Miva University password."], ["Finding your way around StudySpace", "StudySpace brings your classes and materials together. Today shows what is on for the day, Courses has your lecture materials and links, Classes shows the live classes, and Timetable shows the week. Important dates and Countdown help you see what is coming, while Resources keeps the useful links in one place. You can switch between semesters at the top of the menu if you want to look back at an earlier one."], ["Keeping up with news", "Amebo is where new materials and updates are posted. When a live class is added or its time changes, a post appears there on its own, so it is worth checking. The number beside Amebo tells you how many posts you have not read."], ["Studying with others", "Mustard seed is for accountability. You can enter the pairing pool and wait for someone to send you a request, or you can send one to a person in the pool or ask to join a seed. A seed holds up to five people and you can only be in one at a time. Once you are in, you can mark each course as not started, started or completed, see how the others are doing and nudge them. If you want to chat, you can ask for someone’s WhatsApp or share yours, and only the person you choose will see it."], ["Getting live class alerts", "Add the site to your home screen so it opens like an app. On an iPhone, open it in Safari, tap Share and then Add to Home Screen. On Android, open it in Chrome, tap the menu and choose Add to Home screen. Open it from the new icon, go to StudySpace and turn on class alerts when you are asked. The alert should reach you within a few minutes of a class starting."]];
+  const parts = [["Checking in", "Your PIN is how the site knows you, so start on the check-in page. If you are new, tap Get a pin, fill in your details with your school email and you will be given a four digit PIN. When check-in is open, dial your PIN and tap MIT check-in, and you can add a short note about how you are feeling. Your device saves the PIN so you do not have to keep typing it. StudySpace is signed into separately with your school email and a password, which you set the first time using your PIN. If you forget your PIN, Lost pin shows it to you when you give your school email and password, and if you forget your password, your admin can reset it. We will never ask for your Miva University password."], ["Finding your way around StudySpace", "StudySpace brings your classes and materials together. Today shows what is on for the day, Courses has your lecture materials and links, Classes shows the live classes, and Timetable shows the week. Important dates and Countdown help you see what is coming, while Resources keeps the useful links in one place. You can switch between semesters at the top of the menu if you want to look back at an earlier one."], ["Keeping up with news", "Amebo is where new materials and updates are posted. When a live class is added or its time changes, a post appears there on its own, so it is worth checking. The number beside Amebo tells you how many posts you have not read."], ["Studying with others", "Mustard seed is for accountability. You can enter the pairing pool and wait for someone to send you a request, or you can send one to a person in the pool or ask to join a seed. A seed holds up to five people and you can only be in one at a time. Once you are in, you can mark each course as not started, started or completed, see how the others are doing and nudge them. If you want to chat, you can ask for someone’s WhatsApp or share yours, and only the person you choose will see it."], ["Getting live class alerts", "Add the site to your home screen so it opens like an app. On an iPhone, open it in Safari, tap Share and then Add to Home Screen. On Android, open it in Chrome, tap the menu and choose Add to Home screen. Open it from the new icon, go to StudySpace and turn on class alerts when you are asked. The alert should reach you within a few minutes of a class starting."]];
   setView(headHTML('How to use','') + '<div class="seed guide">' + parts.map(p => '<h3>' + p[0] + '</h3><p>' + p[1] + '</p>').join('') + '</div>');
 }
 function render(){
@@ -1380,7 +1384,7 @@ document.getElementById('menuToggle').addEventListener('click', ()=>{ document.g
 document.getElementById('scrim').addEventListener('click', ()=>{ document.getElementById('sidebar').classList.remove('open'); document.getElementById('scrim').classList.remove('open'); });
 
 
-const GATE_KEY = 'studyspace-pin-v1';
+const GATE_KEY = 'studyspace-session';
 const LOCAL_SECRET = 'Mustard'; // used only until Supabase is connected
 async function checkSecret(v){
   if(!SB_ON) return v === LOCAL_SECRET;
@@ -1390,7 +1394,18 @@ async function checkSecret(v){
   if(!res.ok) throw new Error('check failed');
   return await res.json(); // {name, days}, or null for a wrong PIN
 }
-document.getElementById('signOutBtn').addEventListener('click', ()=> window.signOutDevice());
+function deviceId(){
+  let d = null; try{ d = localStorage.getItem('ss-device'); }catch(e){}
+  if(!d){ d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join(''); try{ localStorage.setItem('ss-device', d); }catch(e){} }
+  return d;
+}
+document.getElementById('signOutBtn').addEventListener('click', async ()=>{
+  const device = deviceId();
+  try{ ['studyspace-session','seed-seen','ss-device'].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  // the server answers with an empty reply, so there is nothing to read
+  try{ await fetch(SUPABASE_URL + '/rest/v1/rpc/forget_device', {method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'}, body:JSON.stringify({device})}); }catch(e){}
+  location.reload();
+});
 document.getElementById('renameBtn').addEventListener('click', ()=>{
   const b = document.getElementById('renameBtn'), label = document.getElementById('meName');
   const input = document.createElement('input');
@@ -1424,17 +1439,30 @@ function showMe(p){
 }
 async function setupGate(){
   const gate = document.getElementById('gate'), err = document.getElementById('gateErr');
+  const pinBox = document.getElementById('gatePin'), pass = document.getElementById('gateInput'), link = document.getElementById('firstTime');
+  let setting = false;
+  link.addEventListener('click', ()=>{
+    setting = !setting; err.textContent = '';
+    pinBox.hidden = !setting; pinBox.required = setting;
+    pass.placeholder = setting ? 'Choose a password (6 or more characters)' : 'Password';
+    pass.autocomplete = setting ? 'new-password' : 'current-password';
+    document.getElementById('gateBtn').textContent = setting ? 'Set password and sign in' : 'Sign in';
+    document.getElementById('gateIntro').textContent = setting ? 'Enter your school email and check-in PIN, then choose a password. If you chose a recovery word before, that is your password, so just sign in.' : 'Sign in with your school email and password.';
+    link.textContent = setting ? 'Back to sign in' : 'First time? Set your password';
+  });
   document.getElementById('gateForm').addEventListener('submit', async (e)=>{
     e.preventDefault();
-    const v = document.getElementById('gateInput').value.trim();
+    err.textContent = 'Checking…';
     try{
-      const p = await checkSecret(v);
-      if(!p){ err.textContent = 'Wrong PIN.'; return; }
-      showMe(p);
-      try{ localStorage.setItem(GATE_KEY, v); }catch(e){}
-      seed();
-      gate.classList.add('hide');
-    }catch(x){ err.textContent = 'Could not check your PIN. Check your connection and try again.'; }
+      const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/study_login', {method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'},
+        body:JSON.stringify({email:document.getElementById('gateEmail').value, password:pass.value, device:deviceId(), pin:setting ? pinBox.value.trim() : null})});
+      const d = await res.json();
+      if(!res.ok || !d.session){ err.textContent = d.error || 'Could not sign in. Try again.'; return; }
+      const p = await checkSecret(d.session);
+      if(!p){ err.textContent = 'Could not sign in. Try again.'; return; }
+      try{ localStorage.setItem(GATE_KEY, d.session); }catch(e){}
+      err.textContent = ''; pass.value = ''; showMe(p); seed(); gate.classList.add('hide');
+    }catch(x){ err.textContent = 'Could not sign in. Check your connection and try again.'; }
   });
   let saved = null;
   try{ saved = localStorage.getItem(GATE_KEY); }catch(e){}
