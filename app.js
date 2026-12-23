@@ -140,7 +140,7 @@
 
     var box = document.createElement('div');
     box.className = 'alerts-box';
-    box.style.cssText = 'margin:0 var(--gx,24px) 18px;font-size:15px;line-height:1.5;color:var(--ink,#1c1713)';
+    box.style.cssText = 'margin:0 var(--gx,24px) 28px;font-size:15px;line-height:1.5;color:var(--ink,#1c1713)';
     var head = view.firstElementChild;
     if(head) head.insertAdjacentElement('afterend', box);
     else view.prepend(box);
