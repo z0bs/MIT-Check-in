@@ -558,7 +558,7 @@
   .seed details[open]{padding-bottom:20px;}
   .seed summary{display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px 0; cursor:pointer;}
   .seed summary b::before{content:"›"; display:inline-block; width:18px; transition:transform .2s;} .seed details[open] summary b::before{transform:rotate(90deg);}
-  .course{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 14px; padding:12px 0; border-top:1px solid rgba(28,23,19,.14); font-size:15px;}
+  .scourse{display:flex; flex-wrap:nowrap; justify-content:space-between; align-items:center; gap:8px 14px; padding:12px 0; border-top:1px solid rgba(28,23,19,.14); font-size:15px;}
   .pick{display:flex; flex-wrap:wrap; gap:4px;} .pick button{font-size:13px; padding:7px 10px; background:rgba(28,23,19,.07);}
   .chip{font-size:13px; padding:5px 10px; border-radius:8px; background:rgba(28,23,19,.08);} .chip.completed{background:var(--ink); color:var(--cream);} .chip.started{background:var(--gold);}
   .seed section small{display:block; margin-top:4px;} .seed section.fresh{font-weight:700;}
@@ -583,7 +583,18 @@
     .seed .sub button, .seed .open button, .seed .sub button.on, .seed .open button.on{font-size:14px; white-space:nowrap;}
     .seed i{min-width:17px; height:17px; margin-left:4px;}
   }
+  .blob.a{display:none;} #gate .blob.a{display:block;}
+  .topbar{background:#e2cba8; border-bottom:0; backdrop-filter:none;}
+  .menu-toggle{background:#1c1713; color:#f6ecd5; border:0; border-radius:8px;}
+  .seed .sub, .seed .open{border-bottom:0; margin-top:30px;}
+  .scourse>span{flex:1; min-width:0; overflow-wrap:break-word;} .scourse>.pick, .scourse>.chip{flex-shrink:0; margin-left:auto;}
+  @media(max-width:600px){ .scourse .pick{flex-direction:column; align-items:stretch;} .scourse .pick button{padding:6px 10px;} }
+  .seed .srow{display:grid; grid-template-columns:1fr auto; gap:4px 14px; align-items:center;} .seed .srow .note{grid-column:1/-1;} #view .seed .srow .btn{margin:0;}
+  .amebo .uptodate{margin:0; padding-bottom:8px;} .seed .uptodate{text-align:center; opacity:.6; margin:22px 0;}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="MIT check-in">
 </head>
 <body>
 
@@ -593,11 +604,12 @@
   <div class="gate-card">
     <h2><span class="hl">MIT StudySpace</span></h2>
     <p>Enter your PIN to get access.</p>
-    <form id="gateForm">
+    <form id="gateForm" data-has-link>
       <input type="password" id="gateInput" autocomplete="off" placeholder="Your PIN" aria-label="Your PIN">
       <button class="btn" type="submit">Enter</button>
       <p class="err" id="gateErr"></p>
     </form>
+    <p style="margin:16px 0 0">No PIN? <a href="index.html#register" style="color:inherit;font-weight:700">Get a PIN</a></p>
   </div>
 </div>
 <div id="preloader">
@@ -1107,24 +1119,13 @@ function liveSlots(dayName, onlyISO){
 function renderTimetable(){
   const today = todayWeekdayLabel();
   const shown = dayFilter==='week' ? DAYS : [dayFilter];
-  let glyphNo = 0;
   const rows = shown.map(d=>{
-    const study = vCourses().filter(c=>c.day===d);
-    let items = '';
-    if(study.length){
-      items = study.map((c,i)=>{
-        const g = GLYPHS[glyphNo++ % GLYPHS.length];
-        return `<div class="dc dc-with-glyph">${g}<div class="dc-body"><div class="title lite">${esc(c.code)}: ${esc(c.name)}</div><div class="links">${matLink(c,'Open '+esc(c.code)+' PDF')}</div></div></div>`;
-      }).join('');
-    } else {
-      const live = liveSlots(d, dayFilter==='week' ? weekDayISO(d) : null);
-      items = live.length ? live.map((x,i)=>{
-        const g = GLYPHS[glyphNo++ % GLYPHS.length];
-        return `<div class="dc dc-with-glyph">${g}<div class="dc-body"><div class="title lite">${esc(x.c.code)}: ${esc(x.c.name)}</div><div class="sub">Live class${x.times.length?', '+x.times.map(fmtTime).join(' or '):''}</div><div class="links">${joinLink(x.c)}</div></div></div>`;
-      }).join('') : `<div class="sub" style="margin-top:0">No self-study or live class</div>`;
-    }
+    const iso = weekDayISO(d);
+    let items = vCourses().filter(c=>c.day===d).map(c=>`<div class="dc"><div class="title lite">${esc(c.code)}: ${esc(c.name)}</div><div class="links">${matLink(c,'Open '+esc(c.code)+' PDF')}</div></div>`).join('');
+    items += (iso ? liveSlots(d, iso) : []).map(x=>`<div class="dc"><div class="title lite">${esc(x.c.code)}: ${esc(x.c.name)}</div><div class="sub">Live class${x.times.length?', '+x.times.map(fmtTime).join(' or '):''}</div><div class="links">${joinLink(x.c)}</div></div>`).join('');
+    if(!items) items = `<div class="sub" style="margin-top:0">No self-study or live class</div>`;
     return `<div class="row day-row">
-      <div class="day-label">${d.slice(0,-1)}${dayFilter==='week' && weekDayISO(d) ? ' <span class="day-date">'+fmtDateWithDay(weekDayISO(d))+'</span>' : ''}${d===today?' <span class="tag">TODAY</span>':''}</div>
+      <div class="day-label">${d.slice(0,-1)}${weekDayISO(d) ? ' <span class="day-date">'+fmtDateWithDay(weekDayISO(d))+'</span>' : ''}${d===today?' <span class="tag">TODAY</span>':''}</div>
       <div class="day-courses">${items}</div>
     </div>`;
   })
@@ -1186,7 +1187,7 @@ function renderInfo(){
       + (date ? '<time>' + date + '</time>' : '')
       + '</article>';
   });
-  setView('<div class="amebo">' + headHTML('Amebo and updates','New materials and updates') + '<div class="feed">' + (posts.join('') || '<article class="post">No updates yet.</article>') + (posts.length ? '<p class="uptodate">You’re up to date.</p>' : '') + '</div></div>');
+  setView('<div class="amebo">' + headHTML('Amebo and updates','New materials and updates') + '<div class="feed">' + (posts.length ? '<p class="uptodate">You’re up to date.</p>' : '') + (posts.join('') || '<article class="post">No updates yet.</article>') + '</div></div>');
 }
 
 function syncExamWindow(){
@@ -1201,7 +1202,7 @@ const seedOpen = new Set();
 function seenSet(){ try{ return new Set(JSON.parse(localStorage.getItem('seed-seen') || '[]')); }catch(e){ return new Set(); } }
 function updates(){
   const seen = seenSet();
-  return (SEED.events || []).map(e => ({key:'e'+e.id, text:e.body, at:e.at, fresh:!e.mine && !seen.has('e'+e.id)}));
+  return (SEED.events || []).map(e => ({key:'e'+e.id, who:e.who, text:e.body, at:e.at, fresh:!e.mine && !seen.has('e'+e.id)}));
 }
 async function seed(action, data){
   if(!SB_ON) return;
@@ -1224,13 +1225,17 @@ async function seed(action, data){
 }
 function sbtn(text, action, data, soft){ return '<button type="button" class="' + (soft ? 'soft' : 'btn') + '" data-seed="' + action + '" data-arg="' + esc(JSON.stringify(data || {})) + '">' + text + '</button>'; }
 function tabbar(attr, list, on){ return '<div class="' + attr + '">' + list.map(t => '<button type="button" class="' + (on === t[0] ? 'on' : '') + '" data-' + attr + '="' + t[0] + '">' + t[1] + (t[2] ? '<i>' + t[2] + '</i>' : '') + '</button>').join('') + '</div>'; }
+function waLink(m){ return '<a class="btn" href="https://wa.me/' + m.theirs.replace(/\D/g,'').replace(/^0/,'234') + '" target="_blank" rel="noopener">Message ' + esc(m.name) + ' on WhatsApp</a>'; }
+function waBtn(u){
+  const m = / shared their WhatsApp with you$/.test(u.text) && SEED.members.find(x => x.id === u.who);
+  return m && m.theirs ? '<div>' + waLink(m) + '</div>' : '';
+}
 function contactHTML(m){
   let h = '<div class="contact">';
-  if(m.theirs) h += '<a class="btn" href="https://wa.me/' + m.theirs.replace(/\D/g,'').replace(/^0/,'234') + '" target="_blank" rel="noopener">WhatsApp ' + esc(m.name) + '</a>';
+  if(m.theirs) h += waLink(m);
   else h += m.iAsked ? '<small>You asked for their WhatsApp</small>' : sbtn('Ask for WhatsApp','ask',{to:m.id},true);
   if(m.shared) h += '<p><small>You’ve shared your number with them.</small></p>' + sbtn('Stop sharing','unshare',{to:m.id},true);
-  else h += '<p><b>Share my WhatsApp</b></p><input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Another number (optional)" aria-label="Another number">'
-    + '<p><small>Leave it empty to share your registered number. Only ' + esc(m.name) + ' will see it.</small></p>' + sbtn('Share','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id},true) : '');
+  else h += '<p><b>Share my WhatsApp</b></p><p><small>Leave the box empty to share your registered number, or type another. Only ' + esc(m.name) + ' will see it.</small></p><input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Another number (optional)" aria-label="Another number">' + sbtn('Share','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id},true) : '');
   return h + '</div>';
 }
 function memberHTML(m, courses){
@@ -1238,11 +1243,11 @@ function memberHTML(m, courses){
   const done = courses.filter(c => m.status[c.id] === 'Completed').length;
   let body = courses.map(c => {
     const v = m.status[c.id] || 'Not started';
-    return '<div class="course"><span>' + esc(c.name) + '</span>' + (me
+    return '<div class="scourse"><span>' + esc(c.name) + '</span>' + (me
       ? '<div class="pick">' + states.map(o => '<button type="button" class="' + (o === v ? 'on' : '') + '" aria-pressed="' + (o === v) + '" data-seed="status" data-arg="' + esc(JSON.stringify({course:c.id, value:o})) + '">' + o + '</button>').join('') + '</div>'
       : '<b class="chip ' + v.split(' ')[0].toLowerCase() + '">' + v + '</b>') + '</div>';
   }).join('') || '<p>No courses added for this semester yet.</p>';
-  if(!me) body += '<div class="acts">' + (m.nudged ? '<small>Nudged today</small>' : sbtn('Nudge','nudge',{to:m.id})) + '</div>' + contactHTML(m);
+  if(!me) body += '<div class="acts">' + (m.nudged ? '<small>Nudged today</small>' : sbtn('Nudge','nudge',{to:m.id})) + '</div>' + contactHTML(m) + (SEED.me.owner ? sbtn('Remove from seed','remove',{to:m.id},true) : '');
   return '<details data-member="' + m.id + '"' + (seedOpen.has(m.id) ? ' open' : '') + '><summary><b>' + esc(me ? 'You' : m.name) + '</b><small>' + done + ' of ' + courses.length + ' completed</small></summary>' + body + '</details>';
 }
 function renderSeed(){
@@ -1256,24 +1261,24 @@ function renderSeed(){
   if(seedTab === 'seeds'){
     h += tabbar('sub', [['mine','My seed'], ['requests','My requests', d.incoming.length], ['updates','Updates', fresh]], seedSub);
     if(seedSub === 'mine'){
-      h += d.me.seed ? d.members.map(m => memberHTML(m, courses)).join('')
+      h += d.me.seed ? '<h3>' + esc(d.me.seedName) + '</h3>' + d.members.map(m => memberHTML(m, courses)).join('')
         + (confirmLeave ? '<div class="box"><p>Leave this seed?</p>' + sbtn('Yes, leave','leave') + '<button type="button" class="soft" data-leave="no">Stay</button></div>' : '<button type="button" class="soft leave" data-leave="ask">Leave seed</button>')
         : '<p>You’re not in a seed yet. Find a person or a seed under Open partners.</p>';
     } else if(seedSub === 'requests'){
-      h += '<h3>Received</h3>' + (d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> sent you a request' + (q.note ? '<p>“' + esc(q.note) + '”</p>' : '') + '<div class="acts">' + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false},true) + '</div></section>').join('') || '<p>No new requests.</p>');
-      h += '<h3>Sent</h3>' + ((d.log || []).map(l => '<div class="course"><span>' + esc(l.name) + '</span><b class="chip">' + l.status + '</b></div>').join('') || '<p>You haven’t sent any requests.</p>');
+      h += '<h3>Received</h3>' + (d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> ' + (q.join ? 'requested to join your seed' : d.me.seed ? 'sent you a request' : 'wants to be your accountability partner') + (q.note ? '<p>“' + esc(q.note) + '”</p>' : '') + '<div class="acts">' + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false},true) + '</div></section>').join('') || '<p>No new requests.</p>');
+      h += '<h3>Sent</h3>' + ((d.log || []).map(l => '<div class="scourse"><span>' + esc(l.name) + '</span><b class="chip">' + l.status + '</b></div>').join('') || '<p>You haven’t sent any requests.</p>');
     } else {
-      h += ups.map(u => '<section' + (u.fresh ? ' class="fresh"' : '') + '>' + esc(u.text) + (u.at ? '<small>' + new Date(u.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + '</small>' : '') + '</section>').join('') || '<p>No updates yet.</p>';
+      h += (ups.length && !fresh ? '<p class="uptodate">You’re up to date.</p>' : '') + ups.map(u => '<section' + (u.fresh ? ' class="fresh"' : '') + '>' + esc(u.text) + waBtn(u) + (u.at ? '<small>' + new Date(u.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + '</small>' : '') + '</section>').join('') || '<p>No updates yet.</p>';
     }
   } else {
-    h += '<p>You can only be in one seed at a time. Leave your seed to join another.</p>' + tabbar('open', [['people','People'], ['groups','Seeds']], openSub);
-    if(openSub === 'people'){
+    h += '<p>' + (d.me.seed ? 'You’re in ' + esc(d.me.seedName) + '. You can only be in one seed at a time.' : 'Search for a partner, or join a group by tapping Seeds.') + '</p>' + (d.me.seed ? '' : tabbar('open', [['people','People'], ['groups','Seeds']], openSub));
+    if(openSub === 'people' || d.me.seed){
       if(!d.me.seed) h += d.me.looking
         ? '<h3>You’re searching for a partner</h3><p>Waiting for someone to pair with you.</p>' + sbtn('Stop searching','looking',{value:false},true)
         : '<h3>Want to find an accountability partner?</h3><input data-about maxlength="200" placeholder="About you (optional)" aria-label="About you (optional)">' + sbtn('Search for a partner','looking',{value:true});
       h += '<h3 class="caps-head">People open to connect</h3>' + (d.open.map(o => '<section><b>' + esc(o.name) + '</b>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else is on the list yet.</p>');
     } else {
-      h += '<h3 class="caps-head">Seeds you can join</h3>' + (d.seeds.map(x => '<section><b>' + esc(x.names) + '</b><small>' + x.size + ' of 5 members</small>' + (x.size >= 5 ? '<p>This seed is full.</p>' : d.me.seed ? '' : ask(x.to,'Ask to join')) + '</section>').join('') || '<p>No seeds yet. A seed starts when two people become partners.</p>');
+      h += '<h3 class="caps-head">Seeds you can join</h3>' + (d.seeds.map(x => '<section class="srow"><div><b>' + esc(x.name) + '</b><small>' + esc(x.names) + ' · ' + x.size + ' of 5</small></div>' + (x.blocked ? '<small>Request limit reached</small>' : d.sent.includes(x.to) ? '<small>Request sent</small>' : sbtn('Ask to join','request',{to:x.to})) + (x.blocked || d.sent.includes(x.to) ? '' : '<details class="note"><summary>Add a note</summary><input data-note="' + x.to + '" maxlength="200" placeholder="Note (optional)" aria-label="Note"></details>') + '</section>').join('') || '<p>No seeds with space right now.</p>');
     }
   }
   setView(head + '<div class="seed">' + h + '</div>');
@@ -1293,7 +1298,8 @@ viewEl.addEventListener('click', e => {
   if(lv){ confirmLeave = lv.dataset.leave === 'ask'; render(); }
   if(!b) return;
   const data = JSON.parse(b.dataset.arg), q = s => document.querySelector(s);
-  if(b.dataset.seed === 'request') data.note = q('[data-note="' + data.to + '"]').value;
+  if(b.dataset.seed === 'remove' && b.textContent !== 'Yes, remove'){ b.textContent = 'Yes, remove'; return; }
+  if(b.dataset.seed === 'request') data.note = q('[data-note="' + data.to + '"]') ? q('[data-note="' + data.to + '"]').value : '';
   if(b.dataset.seed === 'share') data.phone = q('[data-phone="' + data.to + '"]').value;
   if(b.dataset.seed === 'looking') data.about = q('[data-about]') ? q('[data-about]').value : '';
   confirmLeave = false; b.disabled = true; seed(b.dataset.seed, data);
@@ -1471,19 +1477,6 @@ window.addEventListener('resize', movePill);
   document.getElementById('newsOk').onclick = function(){ box.hidden = true; try{ localStorage.setItem('news-2026-12','1'); }catch(e){} };
 })();
 </script>
-<div id="a2hs" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:300;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:14px 16px;font-size:14px">
-  <b>Add StudySpace to your home screen</b><p style="margin:6px 0 10px" id="a2hsHow"></p>
-  <button type="button" id="a2hsOk" style="border:0;border-radius:8px;padding:8px 16px;background:#c9a15b;color:#1c1713;font:inherit">Got it</button>
-</div>
-<script>
-(function(){
-  var box = document.getElementById('a2hs'), seen = false, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  try{ seen = localStorage.getItem('a2hs') === '1'; }catch(e){}
-  if(seen || !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
-  document.getElementById('a2hsHow').textContent = ios ? 'In Safari, tap Share, then Add to Home Screen.' : 'In Chrome, open the menu (⋮), then tap Add to Home screen.';
-  setTimeout(function(){ var n = document.getElementById('news'); if(!n || n.hidden) box.hidden = false; }, 4000);
-  document.getElementById('a2hsOk').onclick = function(){ box.hidden = true; try{ localStorage.setItem('a2hs','1'); }catch(e){} };
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
