@@ -563,6 +563,26 @@
   .chip{font-size:13px; padding:5px 10px; border-radius:8px; background:rgba(28,23,19,.08);} .chip.completed{background:var(--ink); color:var(--cream);} .chip.started{background:var(--gold);}
   .seed section small{display:block; margin-top:4px;} .seed section.fresh{font-weight:700;}
   @media(max-width:600px){ .seed .sub button{flex:1; padding:9px 6px;} }
+  .seed{--panel:#ecdab5;}
+  .seed p, .amebo .info-body{text-align:justify; hyphens:auto;}
+  .seed p{margin:12px 0;}
+  .seed .sub, .seed .open{display:flex; gap:26px; margin:22px 0 10px; border-bottom:1px solid rgba(28,23,19,.18);}
+  .seed .sub button, .seed .open button, .seed .sub button.on, .seed .open button.on{flex:none; font:inherit; font-size:16px; background:none; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:0; padding:8px 0; cursor:pointer;}
+  .seed .sub button.on, .seed .open button.on{color:var(--ink); font-weight:700; border-color:var(--gold);}
+  .seed .caps-head{text-transform:uppercase; letter-spacing:.08em; font-size:14px; margin:40px 0 4px;}
+  .seed .box{background:none; padding:0;} .seed input, .seed .box input{background:var(--panel);}
+  .seed details.note{background:none; padding:0; margin:10px 0 0;}
+  .seed details.note[open]{padding:0;}
+  .seed details.note summary{display:inline-block; padding:4px 0; text-decoration:underline; font-size:15px; cursor:pointer;}
+  .seed details.note input{margin-top:6px;}
+  @media(max-width:600px){ .seed{font-size:16px;} .seed .sub{gap:22px;} }
+  @media(max-width:600px){
+    .seed .tab, .seed .sub, .seed .open{flex-wrap:nowrap;}
+    .seed .tab button{font-size:16px; margin-right:6px; white-space:nowrap;}
+    .seed .sub, .seed .open{gap:14px;}
+    .seed .sub button, .seed .open button, .seed .sub button.on, .seed .open button.on{font-size:14px; white-space:nowrap;}
+    .seed i{min-width:17px; height:17px; margin-left:4px;}
+  }
 </style>
 </head>
 <body>
@@ -1176,18 +1196,12 @@ function syncExamWindow(){
   w.auto = true; w.start = dates[0]; w.end = dates[dates.length-1];
 }
 
-let SEED = null, seedTab = 'seeds', seedSub = 'mine', seedMsg = '', seedRaw = '', confirmLeave = false;
+let SEED = null, openSub = 'people', seedTab = 'seeds', seedSub = 'mine', seedMsg = '', seedRaw = '', confirmLeave = false;
 const seedOpen = new Set();
 function seenSet(){ try{ return new Set(JSON.parse(localStorage.getItem('seed-seen') || '[]')); }catch(e){ return new Set(); } }
 function updates(){
-  const d = SEED, seen = seenSet(), out = [];
-  (d.log || []).filter(l => l.status !== 'Waiting').forEach(l => out.push({key:'r'+l.id, text:l.name + (l.status === 'Accepted' ? ' accepted your request' : ' declined your request'), at:l.at}));
-  d.nudges.forEach(n => out.push({key:'n'+n.name+n.day, text:n.name + ' nudged you', at:n.day}));
-  d.members.forEach(m => {
-    if(m.asksMe) out.push({key:'a'+m.id, text:m.name + ' asked for your WhatsApp'});
-    if(m.theirs) out.push({key:'w'+m.id, text:m.name + ' shared their WhatsApp with you'});
-  });
-  return out.map(u => ({...u, fresh:!seen.has(u.key)}));
+  const seen = seenSet();
+  return (SEED.events || []).map(e => ({key:'e'+e.id, text:e.body, at:e.at, fresh:!e.mine && !seen.has('e'+e.id)}));
 }
 async function seed(action, data){
   if(!SB_ON) return;
@@ -1238,14 +1252,13 @@ function renderSeed(){
   const d = SEED, courses = vCourses(), ups = updates(), fresh = ups.filter(u => u.fresh).length;
   let h = intro + (seedMsg ? '<p role="status"><b>' + esc(seedMsg) + '</b></p>' : '');
   h += tabbar('tab', [['seeds','Mustard seeds', d.incoming.length + fresh], ['open','Open partners']], seedTab);
-  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent, waiting for a reply</small>' : '<input data-note="' + to + '" placeholder="Note (optional)" maxlength="200" aria-label="Note">' + sbtn(label,'request',{to:to});
+  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent, waiting for a reply</small>' : '<details class="note"><summary>Add a note</summary><input data-note="' + to + '" placeholder="Note (optional)" maxlength="200" aria-label="Note"></details>' + sbtn(label,'request',{to:to});
   if(seedTab === 'seeds'){
     h += tabbar('sub', [['mine','My seed'], ['requests','My requests', d.incoming.length], ['updates','Updates', fresh]], seedSub);
     if(seedSub === 'mine'){
       h += d.me.seed ? d.members.map(m => memberHTML(m, courses)).join('')
         + (confirmLeave ? '<div class="box"><p>Leave this seed?</p>' + sbtn('Yes, leave','leave') + '<button type="button" class="soft" data-leave="no">Stay</button></div>' : '<button type="button" class="soft leave" data-leave="ask">Leave seed</button>')
-        : '<p>You’re not in a seed yet. Find someone under Open partners, or ask to join a seed below.</p>';
-      if(!d.me.seed) h += d.seeds.filter(x => x.size < 5).map(x => '<section><h3>' + esc(x.names) + '</h3><small>' + x.size + ' of 5</small>' + ask(x.to,'Ask to join') + '</section>').join('');
+        : '<p>You’re not in a seed yet. Find a person or a seed under Open partners.</p>';
     } else if(seedSub === 'requests'){
       h += '<h3>Received</h3>' + (d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> sent you a request' + (q.note ? '<p>“' + esc(q.note) + '”</p>' : '') + '<div class="acts">' + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false},true) + '</div></section>').join('') || '<p>No new requests.</p>');
       h += '<h3>Sent</h3>' + ((d.log || []).map(l => '<div class="course"><span>' + esc(l.name) + '</span><b class="chip">' + l.status + '</b></div>').join('') || '<p>You haven’t sent any requests.</p>');
@@ -1253,20 +1266,27 @@ function renderSeed(){
       h += ups.map(u => '<section' + (u.fresh ? ' class="fresh"' : '') + '>' + esc(u.text) + (u.at ? '<small>' + new Date(u.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + '</small>' : '') + '</section>').join('') || '<p>No updates yet.</p>';
     }
   } else {
-    if(!d.me.seed) h += '<div class="box">' + (d.me.looking
-      ? '<h3>You’re on the open list</h3><p>Waiting for someone to pair with you.</p>' + sbtn('Remove me','looking',{value:false},true)
-      : '<h3>Open to connecting?</h3><input data-about maxlength="200" placeholder="About you (optional)" aria-label="About you (optional)"><br>' + sbtn('Join the open list','looking',{value:true})) + '</div>';
-    h += '<h3 class="people">People open to connect</h3>' + (d.open.map(o => '<section><b>' + esc(o.name) + '</b>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '<br>') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else is on the list yet.</p>');
+    h += '<p>You can only be in one seed at a time. Leave your seed to join another.</p>' + tabbar('open', [['people','People'], ['groups','Seeds']], openSub);
+    if(openSub === 'people'){
+      if(!d.me.seed) h += d.me.looking
+        ? '<h3>You’re searching for a partner</h3><p>Waiting for someone to pair with you.</p>' + sbtn('Stop searching','looking',{value:false},true)
+        : '<h3>Want to find an accountability partner?</h3><input data-about maxlength="200" placeholder="About you (optional)" aria-label="About you (optional)">' + sbtn('Search for a partner','looking',{value:true});
+      h += '<h3 class="caps-head">People open to connect</h3>' + (d.open.map(o => '<section><b>' + esc(o.name) + '</b>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else is on the list yet.</p>');
+    } else {
+      h += '<h3 class="caps-head">Seeds you can join</h3>' + (d.seeds.map(x => '<section><b>' + esc(x.names) + '</b><small>' + x.size + ' of 5 members</small>' + (x.size >= 5 ? '<p>This seed is full.</p>' : d.me.seed ? '' : ask(x.to,'Ask to join')) + '</section>').join('') || '<p>No seeds yet. A seed starts when two people become partners.</p>');
+    }
   }
   setView(head + '<div class="seed">' + h + '</div>');
   if(seedTab === 'seeds' && seedSub === 'updates' && fresh){
     try{ localStorage.setItem('seed-seen', JSON.stringify(ups.map(u => u.key))); }catch(e){}
     document.querySelectorAll('[data-view="seed"], #menuToggle').forEach(el => el.classList.toggle('has-dot', d.incoming.length > 0));
     if(d.nudges.some(n => !n.seen)) seed('seen');
+    d.events.forEach(e => e.seen = true);
   }
 }
 const viewEl = document.getElementById('view');
 viewEl.addEventListener('click', e => {
+  const op = e.target.closest('[data-open]'); if(op){ openSub = op.dataset.open; render(); }
   const tab = e.target.closest('[data-tab]'), sub = e.target.closest('[data-sub]'), lv = e.target.closest('[data-leave]'), b = e.target.closest('[data-seed]');
   if(tab){ seedTab = tab.dataset.tab; render(); }
   if(sub){ seedSub = sub.dataset.sub; render(); }
@@ -1449,6 +1469,20 @@ window.addEventListener('resize', movePill);
   try{ seen = localStorage.getItem('news-2026-12') === '1'; }catch(e){}
   box.hidden = seen || Date.now() > Date.parse('2027-01-22T00:00:00+01:00');
   document.getElementById('newsOk').onclick = function(){ box.hidden = true; try{ localStorage.setItem('news-2026-12','1'); }catch(e){} };
+})();
+</script>
+<div id="a2hs" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:300;background:#1c1713;color:#f6ecd5;border-radius:10px;padding:14px 16px;font-size:14px">
+  <b>Add StudySpace to your home screen</b><p style="margin:6px 0 10px" id="a2hsHow"></p>
+  <button type="button" id="a2hsOk" style="border:0;border-radius:8px;padding:8px 16px;background:#c9a15b;color:#1c1713;font:inherit">Got it</button>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('a2hs'), seen = false, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  try{ seen = localStorage.getItem('a2hs') === '1'; }catch(e){}
+  if(seen || !/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  document.getElementById('a2hsHow').textContent = ios ? 'In Safari, tap Share, then Add to Home Screen.' : 'In Chrome, open the menu (⋮), then tap Add to Home screen.';
+  setTimeout(function(){ var n = document.getElementById('news'); if(!n || n.hidden) box.hidden = false; }, 4000);
+  document.getElementById('a2hsOk').onclick = function(){ box.hidden = true; try{ localStorage.setItem('a2hs','1'); }catch(e){} };
 })();
 </script>
 </body>
