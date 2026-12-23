@@ -600,6 +600,21 @@
   #view .seed .srow{grid-template-columns:1fr minmax(0,auto); align-items:start;} .seed .srow .side{display:flex; flex-direction:column; align-items:flex-end; text-align:right; max-width:170px;}
   .guide h3{margin-top:34px;}
   #gate input[hidden]{display:none!important}
+  .gate-card #gateForm input{display:block; width:100%; box-sizing:border-box; margin:0 0 14px; padding:14px; background:#ecdab5; color:var(--ink); border:1.5px solid rgba(28,23,19,.25); border-radius:8px; text-align:left; letter-spacing:normal; font:inherit;}
+  .gate-card #gateForm input:focus{border-color:var(--gold); outline:none;}
+  .gate-card #gateForm input[hidden], .glink[hidden]{display:none!important;}
+  .glinks{display:flex; flex-direction:column; align-items:center; gap:18px; margin-top:16px;}
+  .glink{background:none; border:0; padding:0 0 3px; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; text-decoration:underline; text-decoration-color:#c9a15b; text-decoration-thickness:2px; text-underline-offset:4px;}
+  #showPass{display:block; margin:-6px 0 0 auto;}
+  .side-foot{display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:4px 28px 14px;}
+  .foot-link{background:none; border:0; padding:0; font:inherit; font-size:14px; color:var(--ink); cursor:pointer; text-decoration:underline; text-decoration-color:#c9a15b; text-decoration-thickness:2px; text-underline-offset:5px;}
+  .seed.guide{max-width:920px; font-size:15px;}
+  .guide section{padding:24px 0;} .guide h3{margin:0 0 10px; font-size:17px;} .guide p{margin:0; line-height:1.7;}
+  @media(min-width:900px){ .guide p{column-count:2; column-gap:48px; column-rule:1px solid rgba(28,23,19,.22);} }
+  .side-foot{gap:2px; padding:0 0 8px;}
+  .side-foot .ghost-btn{width:100%; padding-left:32px;}
+  .name-row{display:flex; gap:22px; padding:8px 32px 0;}
+  @media(min-width:900px) and (max-height:700px){ .side-foot .ghost-btn{padding-top:2px; padding-bottom:2px;} .name-row{padding-top:4px;} .nav-btn{padding-top:3px; padding-bottom:3px;} }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -612,17 +627,20 @@
   <div class="blob b" aria-hidden="true"></div>
   <div class="gate-card">
     <h2><span class="hl">MIT StudySpace</span></h2>
-    <p id="gateIntro">Sign in with your school email and password.</p>
+    <p id="gateIntro">Sign in to use StudySpace.</p>
     <form id="gateForm" data-has-link>
       <input type="email" id="gateEmail" required autocomplete="username" placeholder="School email" aria-label="School email">
-      <input type="password" id="gatePin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Your check-in PIN" aria-label="Your check-in PIN" hidden>
-      <input type="password" id="gateInput" required autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <input type="password" id="gatePin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Check-in PIN" aria-label="Check-in PIN" hidden>
+      <input type="text" id="gateInput" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="StudySpace password" aria-label="StudySpace password">
+      <button type="button" class="glink" id="showPass">Hide password</button>
       <button class="btn" type="submit" id="gateBtn">Sign in</button>
       <p class="err" id="gateErr"></p>
     </form>
-    <p style="margin:18px 0 0"><button type="button" id="firstTime" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer">First time? Set your password</button></p>
-    <p style="margin:10px 0 0">No PIN? <a href="index.html#register" style="color:inherit;font-weight:700">Get a PIN</a></p>
-    <p style="margin:10px 0 0;font-size:13px;opacity:.7">Forgot your password? Ask your admin to reset it.</p>
+    <div class="glinks">
+      <button type="button" class="glink" id="firstTime">Don’t have a StudySpace password? Set a password</button>
+      <a class="glink" id="forgotLink" href="index.html#help">Forgot your password? Send us a note</a>
+      <a class="glink" id="noPin" href="index.html#register" hidden>No check-in PIN? Get a PIN</a>
+    </div>
   </div>
 </div>
 <div id="preloader">
@@ -647,7 +665,7 @@
     <div class="side-head">
       <div class="side-title">MIT StudySpace</div>
       <div class="side-sub"><select id="semSelect" aria-label="Semester in view"></select></div>
-      <div class="me" id="me" hidden><b id="meName"></b><small id="meDays"></small><button type="button" id="renameBtn" style="background:none;border:0;padding:4px 0;color:inherit;opacity:.7;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer">Change name</button><br><button type="button" id="signOutBtn" style="background:none;border:0;padding:2px 0;color:inherit;opacity:.7;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer">Sign out</button></div>
+      <div class="me" id="me" hidden><b id="meName"></b><small id="meDays"></small></div>
     </div>
     <nav id="nav">
       <button class="nav-btn" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>Today</button>
@@ -665,6 +683,7 @@
     <div class="side-foot">
       <button class="ghost-btn" id="icsBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Save timetable</button>
       <button class="ghost-btn" id="printBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>Print page</button>
+      <div class="name-row"><button type="button" class="foot-link" id="renameBtn">Change name</button><button type="button" class="foot-link" id="signOutBtn">Sign out</button></div>
     </div>
     <div class="side-base"></div>
   </aside>
@@ -1328,8 +1347,8 @@ document.getElementById('nav').addEventListener('click', e => { if(e.target.clos
 setInterval(() => { if(!document.hidden && localStorage.getItem(GATE_KEY)) seed(); }, 20000);
 
 function renderGuide(){
-  const parts = [["Checking in", "Your PIN is how the site knows you, so start on the check-in page. If you are new, tap Get a pin, fill in your details with your school email and you will be given a four digit PIN. When check-in is open, dial your PIN and tap MIT check-in, and you can add a short note about how you are feeling. Your device saves the PIN so you do not have to keep typing it. StudySpace is signed into separately with your school email and a password, which you set the first time using your PIN. If you forget your PIN, Lost pin shows it to you when you give your school email and password, and if you forget your password, your admin can reset it. We will never ask for your Miva University password."], ["Finding your way around StudySpace", "StudySpace brings your classes and materials together. Today shows what is on for the day, Courses has your lecture materials and links, Classes shows the live classes, and Timetable shows the week. Important dates and Countdown help you see what is coming, while Resources keeps the useful links in one place. You can switch between semesters at the top of the menu if you want to look back at an earlier one."], ["Keeping up with news", "Amebo is where new materials and updates are posted. When a live class is added or its time changes, a post appears there on its own, so it is worth checking. The number beside Amebo tells you how many posts you have not read."], ["Studying with others", "Mustard seed is for accountability. You can enter the pairing pool and wait for someone to send you a request, or you can send one to a person in the pool or ask to join a seed. A seed holds up to five people and you can only be in one at a time. Once you are in, you can mark each course as not started, started or completed, see how the others are doing and nudge them. If you want to chat, you can ask for someone’s WhatsApp or share yours, and only the person you choose will see it."], ["Getting live class alerts", "Add the site to your home screen so it opens like an app. On an iPhone, open it in Safari, tap Share and then Add to Home Screen. On Android, open it in Chrome, tap the menu and choose Add to Home screen. Open it from the new icon, go to StudySpace and turn on class alerts when you are asked. The alert should reach you within a few minutes of a class starting."]];
-  setView(headHTML('How to use','') + '<div class="seed guide">' + parts.map(p => '<h3>' + p[0] + '</h3><p>' + p[1] + '</p>').join('') + '</div>');
+  const parts = [["Signing in", "The check-in page only asks for your PIN and does not save it. StudySpace is different, because it holds your study group, so you sign in with your school email and a StudySpace password. The first time, tap Set a password and enter your email, your check-in PIN and the password you want. Please do not use your university password. You stay signed in on your device until you tap Sign out at the bottom of the menu. The semester choice at the top of the menu changes what you see, so you can go back to an earlier semester whenever you like."], ["Today", "This is the first place to look. It puts together what is on for you today, which means the course set for self-study and any live class that falls on today’s date, with the links you need to open the material or join. If nothing is planned, it tells you so and points you to the timetable."], ["Courses", "Every course for the semester is listed here with its code and number of units. Where there is an Expert in Residence, you will see the name too. You can download the lecture PDF when it is available and copy the lecture link, so you do not have to search old messages for them."], ["Classes", "This shows the live classes, both the ones happening and the ones still coming. Each one carries its date and time, and you can join from here when it is time."], ["Timetable", "The timetable shows your week. Self-study courses keep the same day every week, while live classes only appear on the actual date they are held, so one Friday can look different from the next. You can view the whole week or tap a single day."], ["Important dates", "Here you will find the dates that affect your semester, such as the continuous assessment window and the examinations. It is worth checking early so that nothing catches you by surprise."], ["Countdown", "The countdown tells you how much time is left before the things that matter, which helps you decide what to study first."], ["Resources", "The links you keep needing are collected here, including the learning management system, the student portal and booking."], ["Mustard seed", "A mustard seed is a small study group of two to five people who keep each other accountable. An accountability partner is one person you pair with, and the two of you already make a seed. When other people ask to join and are accepted, the same seed grows into a group. To begin, enter the pairing pool so others can send you a request, or go to Open partners and send one yourself, either to a person or to a seed. You can only be in one seed at a time."], ["Inside your seed", "You can mark each course as not started, started or completed, see how far the others have gone and nudge someone who has gone quiet. If you want to talk, you can ask for a person’s WhatsApp or type your own number and share it, and only the person you choose will see it. Requests, replies and nudges are all listed under Updates."], ["Amebo", "Amebo is where new materials and news are posted, and where leaderboard changes show up. When a live class is added or moved, a post appears on its own. The number beside Amebo in the menu is how many posts you have not read."], ["Class alerts", "Add the site to your home screen so it opens like an app. On an iPhone, open it in Safari, tap Share and then Add to Home Screen. On Android, open it in Chrome, tap the menu and choose Add to Home screen. Open it from the new icon and turn on class alerts when you are asked, and you should hear from us within a few minutes of a class starting."]];
+  setView(headHTML('How to use','') + '<div class="seed guide">' + parts.map(p => '<section><h3>' + p[0] + '</h3><p>' + p[1] + '</p></section>').join('') + '</div>');
 }
 function render(){
   syncExamWindow();
@@ -1377,8 +1396,6 @@ document.getElementById('nav').addEventListener('click', (e)=>{
     document.getElementById('scrim').classList.remove('open');
   }, 100);
 });
-document.getElementById('printBtn').addEventListener('click', ()=> window.print());
-document.getElementById('icsBtn').addEventListener('click', exportICS);
 document.getElementById('semSelect').addEventListener('change', e=> setSemFilter(e.target.value));
 document.getElementById('menuToggle').addEventListener('click', ()=>{ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('scrim').classList.toggle('open'); });
 document.getElementById('scrim').addEventListener('click', ()=>{ document.getElementById('sidebar').classList.remove('open'); document.getElementById('scrim').classList.remove('open'); });
@@ -1399,6 +1416,8 @@ function deviceId(){
   if(!d){ d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join(''); try{ localStorage.setItem('ss-device', d); }catch(e){} }
   return d;
 }
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+document.getElementById('icsBtn').addEventListener('click', exportICS);
 document.getElementById('signOutBtn').addEventListener('click', async ()=>{
   const device = deviceId();
   try{ ['studyspace-session','seed-seen','ss-device'].forEach(k => localStorage.removeItem(k)); }catch(e){}
@@ -1441,14 +1460,19 @@ async function setupGate(){
   const gate = document.getElementById('gate'), err = document.getElementById('gateErr');
   const pinBox = document.getElementById('gatePin'), pass = document.getElementById('gateInput'), link = document.getElementById('firstTime');
   let setting = false;
+  document.getElementById('showPass').addEventListener('click', e => {
+    const hide = pass.type === 'text'; pass.type = hide ? 'password' : 'text';
+    e.target.textContent = hide ? 'Show password' : 'Hide password';
+  });
   link.addEventListener('click', ()=>{
     setting = !setting; err.textContent = '';
     pinBox.hidden = !setting; pinBox.required = setting;
-    pass.placeholder = setting ? 'Choose a password (6 or more characters)' : 'Password';
+    pass.placeholder = setting ? 'Choose a StudySpace password' : 'StudySpace password';
+    document.getElementById('noPin').hidden = !setting; document.getElementById('forgotLink').hidden = setting;
     pass.autocomplete = setting ? 'new-password' : 'current-password';
     document.getElementById('gateBtn').textContent = setting ? 'Set password and sign in' : 'Sign in';
-    document.getElementById('gateIntro').textContent = setting ? 'Enter your school email and check-in PIN, then choose a password. If you chose a recovery word before, that is your password, so just sign in.' : 'Sign in with your school email and password.';
-    link.textContent = setting ? 'Back to sign in' : 'First time? Set your password';
+    document.getElementById('gateIntro').textContent = setting ? 'Enter your school email and check-in PIN, then choose a StudySpace password of at least 6 characters. This is not your university password.' : 'Sign in to use StudySpace.';
+    link.textContent = setting ? 'Back to sign in' : 'Don’t have a StudySpace password? Set a password';
   });
   document.getElementById('gateForm').addEventListener('submit', async (e)=>{
     e.preventDefault();

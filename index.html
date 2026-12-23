@@ -654,11 +654,7 @@
         paintWheel(i, 0, true);
       }
       function setWheel(i, v) { vals[i] = v; paintWheel(i, 0, false); }
-      function resetWheels() {
-        let p = "";
-        try { p = localStorage.getItem("studyspace-pin-v1") || ""; } catch (e) {}
-        for (let i = 0; i < 4; i++) setWheel(i, /^\d{4}$/.test(p) ? Number(p[i]) : 0);
-      }
+      function resetWheels() { for (let i = 0; i < 4; i++) setWheel(i, 0); }
       wheels.forEach((w, i) => {
         let dragging = false, lastY = 0, acc = 0, moved = 0, slot = 1, lastWheel = 0;
         paintWheel(i, 0, false);
@@ -743,7 +739,7 @@
           if (!data.ok) {
             msg.className = "msg bad";
             msg.textContent = data.error || "Could not check in.";
-            if (/end of the semester/i.test(data.error || "")) { try { localStorage.setItem("studyspace-pin-v1", pin); } catch (e) {} window.offerWrap(); }
+            if (/end of the semester/i.test(data.error || "")) { window.lastPin = pin; window.offerWrap(); }
             if (/already checked in/i.test(data.error || "")) {
               document.querySelector(".feel-wrap").style.display = "none";
             } else {
@@ -755,7 +751,7 @@
           }
           success = true;
           if (data.final) setTimeout(function () { window.offerWrap(); }, 2500);
-          try { localStorage.setItem("studyspace-pin-v1", pin); } catch (e) {}
+          window.lastPin = pin;
           document.querySelector(".feel-wrap").style.display = "none";
           msg.textContent = "";
           lbl.textContent = "Unlocking";
@@ -1140,7 +1136,7 @@
   <b>What’s new</b>
   <ul style="margin:8px 0 12px;padding-left:18px">
     <li>StudySpace is new. See classes, materials and updates in one place.</li>
-    <li>Your PIN is saved on this device after you use it. StudySpace uses your school email and a password.</li>
+    <li>Check in with your PIN. StudySpace uses your school email and a password.</li>
     <li>New materials and board news are posted in Amebo, inside StudySpace.</li>
     <li>Check-in is closed for now. It opens on 8 January. When second semester starts, all mustard check-in counts will start from zero.</li>
   </ul>
@@ -1171,7 +1167,7 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); }, cards = [], at = 0;
-  var chosen = ''; function pin(){ if(chosen) return chosen;  try{ return localStorage.getItem('studyspace-pin-v1') || ''; }catch(e){ return ''; } }
+  var chosen = ''; function pin(){ return chosen || window.lastPin || ''; }
   function roundRect(x, rx, ry, rw, rh, r){
     x.beginPath();
     x.moveTo(rx + r, ry);
@@ -1362,7 +1358,7 @@
       headers:{apikey:'sb_publishable_46104Fi6Usuy1zlaIJAEsg_tP_4w3gj','Content-Type':'application/json'}, body:JSON.stringify({attempt:pin(), sem:sem || null})});
     var d = await res.json();
     if(!res.ok || d.error){ chosen = ''; throw new Error(d.error || 'Could not load your wrap.'); }
-    try{ localStorage.setItem('studyspace-pin-v1', pin()); }catch(e){}
+    window.lastPin = pin();
     chosen = '';
     await document.fonts.ready;
     var label = (d.semester === 1 ? 'First' : 'Second') + ' semester';
@@ -1417,5 +1413,6 @@
 })();
 </script>
 <script src="app.js"></script>
+<script>try{ localStorage.removeItem('studyspace-pin-v1'); }catch(e){}</script>
 </body>
 </html>

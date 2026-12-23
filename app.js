@@ -12,7 +12,7 @@
     var wantInstall = phone && !installed && !get('a2hs2');
     var wantAlerts = canPush && pin && (installed || !phone) && Notification.permission === 'default' && !get('alerts-no');
     var home = !document.getElementById('nav');
-    var wantIntro = home && !wantInstall && pin && !get('alerts-intro');
+    var wantIntro = home && !wantInstall && !get('alerts-intro');
     if(home) wantAlerts = false;
     if(!wantInstall && !wantAlerts && !wantIntro) return;
     if(news && !news.hidden) return setTimeout(show, 3000);
