@@ -17,6 +17,7 @@ button.soft{background:#ecdab5;color:#1c1713}
 article{border-top:1px solid #1c171326;padding:18px 0;overflow-wrap:anywhere} article p{margin:0 0 4px}
 [hidden]{display:none!important}
 .tick{display:flex;gap:10px;align-items:center;font-weight:400;margin:10px 0}.tick input{width:auto;margin:0}
+details{background:#ecdab5;border-radius:8px;margin:12px 0;padding:0 16px} summary{padding:15px 0;cursor:pointer;font-weight:600} details article button.soft{background:#e2cba8}
 </style></head><body><main>
 <h1>StudySpace admin</h1>
 <p id="msg" role="status"></p>
@@ -34,6 +35,9 @@ article{border-top:1px solid #1c171326;padding:18px 0;overflow-wrap:anywhere} ar
   <h2>Group secret</h2>
   <input id="secret" placeholder="New group secret"><button type="button" id="saveSecret">Change secret</button>
   <h2>Reported problems</h2><div id="tickets"></div>
+  <h2>Help a student</h2>
+  <input id="helpEmail" type="email" placeholder="Their school email"><button type="button" id="helpBtn">Show PIN and reset recovery word</button>
+  <p id="helpOut" role="status"></p>
   <h2>Your password</h2>
   <input id="newPass" type="password" autocomplete="new-password" minlength="8" placeholder="New password, at least 8 characters"><button type="button" id="savePass">Save password</button>
   <p><button type="button" class="soft" id="signOut">Sign out and forget this device</button></p>
@@ -117,9 +121,18 @@ function tabs(){
   $('tabs').replaceChildren(...[...$('section').options].map(o => { const b = btn(o.text, () => { $('section').value = o.value; tabs(); draw(); }); b.className = o.value === $('section').value ? 'on' : ''; return b; }));
 }
 async function save(list){ await call('content_save', {key:$('section').value, items:list}); }
+const opened = new Set();
+function groupOf(it){
+  const sec = $('section').value, sems = db.content.semesters || [];
+  if(sec === 'classes') return course(it.courseId)?.name || 'Other classes';
+  if(sec === 'amebo') return (sems[it.semester - 1]?.name || 'Other') + ' posts';
+  if(sec === 'courses') return (sems.find(x => x.id === it.semester) || sems[0])?.name + ' courses';
+  return 'All ' + $('section').selectedOptions[0].text.toLowerCase();
+}
 function draw(){
   $('edit').hidden = true;
-  $('list').replaceChildren(...items().map((it, n) => {
+  const groups = new Map();
+  items().forEach((it, n) => {
     const el = document.createElement('article'), p = document.createElement('p');
     p.textContent = [course(it.courseId)?.name, it.code, it.name || it.title, it.date].filter(Boolean).join(' · ');
     const del = btn('Delete', run(async () => {
@@ -127,7 +140,14 @@ function draw(){
       if($('section').value === 'amebo') await call('post_delete', {id:it.id}); else await save(items().filter((_, k) => k !== n));
       draw();
     }));
-    el.append(p, btn('Edit', () => form(it, n)), del); return el;
+    el.append(p, btn('Edit', () => form(it, n)), del);
+    const key = groupOf(it); if(!groups.has(key)) groups.set(key, []); groups.get(key).push(el);
+  });
+  $('list').replaceChildren(...[...groups].map(([name, els]) => {
+    const d = document.createElement('details'), sum = document.createElement('summary'), id = $('section').value + name;
+    sum.textContent = name + ' (' + els.length + ')'; d.open = opened.has(id);
+    d.ontoggle = () => d.open ? opened.add(id) : opened.delete(id);
+    d.append(sum, ...els); return d;
   }));
 }
 function form(it, n){
@@ -168,6 +188,12 @@ $('savePass').onclick = run(async () => {
   const d = await r.json();
   if(!r.ok || d.error) throw new Error(d.error || 'Request failed.');
   pass = next; if($('remember').checked) keep(next); $('newPass').value = ''; say('Password saved.'); scrollTo(0, 0);
+});
+$('helpBtn').onclick = run(async () => {
+  const r = await fetch(URL_ + '/rest/v1/rpc/admin_help', {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify({pass, email:$('helpEmail').value})});
+  const d = await r.json();
+  if(!r.ok || d.error) throw new Error(d.error || 'Request failed.');
+  $('helpOut').textContent = d.name + '’s PIN is ' + d.pin + '. They will choose a new recovery word next time they use it.';
 });
 $('signOut').onclick = () => { keep(''); location.reload(); };
 $('login').onsubmit = run(async () => {

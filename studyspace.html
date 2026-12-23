@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="guard.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MIT StudySpace</title>
@@ -591,6 +592,14 @@
   @media(max-width:600px){ .scourse .pick{flex-direction:column; align-items:stretch;} .scourse .pick button{padding:6px 10px;} }
   .seed .srow{display:grid; grid-template-columns:1fr auto; gap:4px 14px; align-items:center;} .seed .srow .note{grid-column:1/-1;} #view .seed .srow .btn{margin:0;}
   .amebo .uptodate{margin:0; padding-bottom:8px;} .seed .uptodate{text-align:center; opacity:.6; margin:22px 0;}
+  .menu-toggle{background:#ecdab5; color:var(--ink);}
+  @media(min-width:900px){ nav{flex:0 1 auto; justify-content:flex-start; gap:4px; padding-bottom:6px;} }
+  .sidebar .side-base{display:block; margin-top:auto; height:5px; min-height:5px; background:#1c1713; border-radius:0;}
+  .sidebar .side-base::before, .sidebar .side-base::after{display:none;}
+  .amebo .post time{line-height:1.6;}
+  .contact .btn, .contact .soft{display:inline-block;} .contact input{margin-top:6px;}
+  #view .seed .srow{grid-template-columns:1fr minmax(0,auto); align-items:start;} .seed .srow .side{display:flex; flex-direction:column; align-items:flex-end; text-align:right; max-width:170px;}
+  .guide h3{margin-top:34px;}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -634,7 +643,7 @@
     <div class="side-head">
       <div class="side-title">MIT StudySpace</div>
       <div class="side-sub"><select id="semSelect" aria-label="Semester in view"></select></div>
-      <div class="me" id="me" hidden><b id="meName"></b><small id="meDays"></small></div>
+      <div class="me" id="me" hidden><b id="meName"></b><small id="meDays"></small><button type="button" id="renameBtn" style="background:none;border:0;padding:4px 0;color:inherit;opacity:.7;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer">Change name</button></div>
     </div>
     <nav id="nav">
       <button class="nav-btn" data-view="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>Today</button>
@@ -646,6 +655,7 @@
       <button class="nav-btn" data-view="resources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Resources</button>
       <button class="nav-btn" data-view="seed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-4 10-4 10 0M11 20c0-4 10-4 10 0"/></svg>Mustard seed</button>
       <button class="nav-btn" data-view="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 10.5V16M12 7.5h.01"/></svg>Amebo</button>
+      <button class="nav-btn" data-view="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>How to use</button>
     </nav>
     <svg class="wave" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 Q15 -2 30 7 T60 7 T90 7 T120 7 T150 7 T180 7 T210 7 T240 7" fill="none" stroke="#c9a15b" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
     <div class="side-foot">
@@ -1180,11 +1190,13 @@ function renderInfo(){
   const posts = list.map(p => {
     const url = p.link || p.url || '';
     const body = p.description || p.body || '';
+    const fmt = v => new Date(v).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    const edited = p.updated_at ? '<br>Last edited ' + fmt(p.updated_at) : '';
     const date = p.created_at ? new Date(p.created_at).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
     return '<article class="post"><div class="title">' + esc(p.title||'Update') + '</div>'
             + (body ? '<div class="info-body">' + esc(body) + '</div>' : '')
       + (/^https?:\/\//i.test(url) ? '<div class="links"><a class="lnk" href="' + esc(url) + '" target="_blank" rel="noopener">Open material</a></div>' : '')
-      + (date ? '<time>' + date + '</time>' : '')
+      + (date ? '<time>Posted ' + date + edited + '</time>' : '')
       + '</article>';
   });
   setView('<div class="amebo">' + headHTML('Amebo and updates','New materials and updates') + '<div class="feed">' + (posts.length ? '<p class="uptodate">You’re up to date.</p>' : '') + (posts.join('') || '<article class="post">No updates yet.</article>') + '</div></div>');
@@ -1233,9 +1245,11 @@ function waBtn(u){
 function contactHTML(m){
   let h = '<div class="contact">';
   if(m.theirs) h += waLink(m);
-  else h += m.iAsked ? '<small>You asked for their WhatsApp</small>' : sbtn('Ask for WhatsApp','ask',{to:m.id},true);
-  if(m.shared) h += '<p><small>You’ve shared your number with them.</small></p>' + sbtn('Stop sharing','unshare',{to:m.id},true);
-  else h += '<p><b>Share my WhatsApp</b></p><p><small>Leave the box empty to share your registered number, or type another. Only ' + esc(m.name) + ' will see it.</small></p><input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Another number (optional)" aria-label="Another number">' + sbtn('Share','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id},true) : '');
+  else h += m.iAsked ? '<small>You asked for their WhatsApp</small>' : sbtn('Ask ' + esc(m.name) + ' for WhatsApp','ask',{to:m.id},true);
+  if(m.shared) h += '<p><small>You’ve shared your number with ' + esc(m.name) + '.</small></p>' + sbtn('Stop sharing','unshare',{to:m.id},true);
+  else h += (m.asksMe ? '<p><b>' + esc(m.name) + ' asked for your WhatsApp.</b></p>' : '')
+    + '<p><small>Type the WhatsApp number you want to share. Only ' + esc(m.name) + ' will see it.</small></p>'
+    + '<input type="tel" data-phone="' + m.id + '" maxlength="20" placeholder="Your WhatsApp number, e.g. +234" aria-label="Your WhatsApp number"><div>' + sbtn('Share my WhatsApp','share',{to:m.id}) + (m.asksMe ? sbtn('No thanks','decline_ask',{to:m.id},true) : '') + '</div>';
   return h + '</div>';
 }
 function memberHTML(m, courses){
@@ -1252,14 +1266,14 @@ function memberHTML(m, courses){
 }
 function renderSeed(){
   const head = headHTML('Mustard seed','Study partners who keep each other going');
-  const intro = '<p>You can find an accountability partner or join a group of up to five people, known as a seed, keeping each other accountable.</p><p><b>How it works:</b> join the open list, or send a request to someone on it. When a request is accepted, you’re in a seed together.</p>';
+  const intro = '<p>You can find an accountability partner or join a group of up to five people, known as a seed, to keep each other accountable for this current semester.</p><p><b>How it works:</b> you can enter the pairing pool and let someone request to be your accountability partner, or you can select someone who is already in the pool, or select a seed, which is a group of two or more people.</p>';
   if(!SEED){ setView(head + '<div class="seed">' + intro + '<p>' + esc(seedMsg || 'Loading…') + '</p></div>'); return; }
   const d = SEED, courses = vCourses(), ups = updates(), fresh = ups.filter(u => u.fresh).length;
   let h = intro + (seedMsg ? '<p role="status"><b>' + esc(seedMsg) + '</b></p>' : '');
   h += tabbar('tab', [['seeds','Mustard seeds', d.incoming.length + fresh], ['open','Open partners']], seedTab);
-  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent, waiting for a reply</small>' : '<details class="note"><summary>Add a note</summary><input data-note="' + to + '" placeholder="Note (optional)" maxlength="200" aria-label="Note"></details>' + sbtn(label,'request',{to:to});
+  const ask = (to, label) => d.sent.includes(to) ? '<small>Request sent, waiting for a reply</small>' : sbtn(label,'request',{to:to}) + '<details class="note"><summary>Add a note to your request</summary><input data-note="' + to + '" placeholder="Your note (optional)" maxlength="200" aria-label="Note"></details>';
   if(seedTab === 'seeds'){
-    h += tabbar('sub', [['mine','My seed'], ['requests','My requests', d.incoming.length], ['updates','Updates', fresh]], seedSub);
+    h += tabbar('sub', [['mine','My seed'], ['requests','My requests', d.incoming.length], ['updates','Updates', fresh + d.incoming.length]], seedSub);
     if(seedSub === 'mine'){
       h += d.me.seed ? '<h3>' + esc(d.me.seedName) + '</h3>' + d.members.map(m => memberHTML(m, courses)).join('')
         + (confirmLeave ? '<div class="box"><p>Leave this seed?</p>' + sbtn('Yes, leave','leave') + '<button type="button" class="soft" data-leave="no">Stay</button></div>' : '<button type="button" class="soft leave" data-leave="ask">Leave seed</button>')
@@ -1268,17 +1282,18 @@ function renderSeed(){
       h += '<h3>Received</h3>' + (d.incoming.map(q => '<section><b>' + esc(q.name) + '</b> ' + (q.join ? 'requested to join your seed' : d.me.seed ? 'sent you a request' : 'wants to be your accountability partner') + (q.note ? '<p>“' + esc(q.note) + '”</p>' : '') + '<div class="acts">' + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false},true) + '</div></section>').join('') || '<p>No new requests.</p>');
       h += '<h3>Sent</h3>' + ((d.log || []).map(l => '<div class="scourse"><span>' + esc(l.name) + '</span><b class="chip">' + l.status + '</b></div>').join('') || '<p>You haven’t sent any requests.</p>');
     } else {
-      h += (ups.length && !fresh ? '<p class="uptodate">You’re up to date.</p>' : '') + ups.map(u => '<section' + (u.fresh ? ' class="fresh"' : '') + '>' + esc(u.text) + waBtn(u) + (u.at ? '<small>' + new Date(u.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + '</small>' : '') + '</section>').join('') || '<p>No updates yet.</p>';
+      h += d.incoming.map(q => '<section class="fresh">' + esc(q.name) + (q.join ? ' requested to join your seed' : ' sent you a request') + (q.note ? '<p>“' + esc(q.note) + '”</p>' : '') + '<div>' + sbtn('Accept','respond',{id:q.id,accept:true}) + sbtn('Decline','respond',{id:q.id,accept:false},true) + '</div></section>').join('');
+      h += (ups.length && !fresh && !d.incoming.length ? '<p class="uptodate">You’re up to date.</p>' : '') + ups.map(u => '<section' + (u.fresh ? ' class="fresh"' : '') + '>' + esc(u.text) + waBtn(u) + (u.at ? '<small>' + new Date(u.at).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + '</small>' : '') + '</section>').join('') || '<p>No updates yet.</p>';
     }
   } else {
     h += '<p>' + (d.me.seed ? 'You’re in ' + esc(d.me.seedName) + '. You can only be in one seed at a time.' : 'Search for a partner, or join a group by tapping Seeds.') + '</p>' + (d.me.seed ? '' : tabbar('open', [['people','People'], ['groups','Seeds']], openSub));
     if(openSub === 'people' || d.me.seed){
       if(!d.me.seed) h += d.me.looking
-        ? '<h3>You’re searching for a partner</h3><p>Waiting for someone to pair with you.</p>' + sbtn('Stop searching','looking',{value:false},true)
-        : '<h3>Want to find an accountability partner?</h3><input data-about maxlength="200" placeholder="About you (optional)" aria-label="About you (optional)">' + sbtn('Search for a partner','looking',{value:true});
+        ? '<h3>You’re in the pairing pool</h3><p>If someone sends you a request, you’ll see it under Updates.</p>' + sbtn('Leave the pool','looking',{value:false},true)
+        : '<h3>Want to find an accountability partner?</h3>' + sbtn('Enter the pairing pool','looking',{value:true}) + '<details class="note"><summary>Add a note about yourself for possible partners</summary><input data-about maxlength="200" placeholder="About you (optional)" aria-label="About you"></details>';
       h += '<h3 class="caps-head">People open to connect</h3>' + (d.open.map(o => '<section><b>' + esc(o.name) + '</b>' + (o.about ? '<p>' + esc(o.about) + '</p>' : '') + ask(o.id, d.me.seed ? 'Invite' : 'Send request') + '</section>').join('') || '<p>No one else is on the list yet.</p>');
     } else {
-      h += '<h3 class="caps-head">Seeds you can join</h3>' + (d.seeds.map(x => '<section class="srow"><div><b>' + esc(x.name) + '</b><small>' + esc(x.names) + ' · ' + x.size + ' of 5</small></div>' + (x.blocked ? '<small>Request limit reached</small>' : d.sent.includes(x.to) ? '<small>Request sent</small>' : sbtn('Ask to join','request',{to:x.to})) + (x.blocked || d.sent.includes(x.to) ? '' : '<details class="note"><summary>Add a note</summary><input data-note="' + x.to + '" maxlength="200" placeholder="Note (optional)" aria-label="Note"></details>') + '</section>').join('') || '<p>No seeds with space right now.</p>');
+      h += '<h3 class="caps-head">Seeds you can join</h3>' + (d.seeds.map(x => '<section class="srow"><div><b>' + esc(x.name) + ' (' + x.size + ' of 5)</b><small>' + esc(x.names) + '</small></div><div class="side">' + (x.blocked ? '<small>Request limit reached</small>' : d.sent.includes(x.to) ? '<small>Request sent</small>' : sbtn('Ask to join','request',{to:x.to}) + '<details class="note"><summary>Add a note to your join request</summary><input data-note="' + x.to + '" maxlength="200" placeholder="Your note (optional)" aria-label="Note"></details>') + '</div></section>').join('') || '<p>No seeds with space right now.</p>');
     }
   }
   setView(head + '<div class="seed">' + h + '</div>');
@@ -1308,12 +1323,16 @@ viewEl.addEventListener('toggle', e => { const id = Number(e.target.dataset.memb
 document.getElementById('nav').addEventListener('click', e => { if(e.target.closest('[data-view="seed"]')) seed(); });
 setInterval(() => { if(!document.hidden && localStorage.getItem(GATE_KEY)) seed(); }, 20000);
 
+function renderGuide(){
+  const parts = [["Checking in", "Your PIN is how the site knows you, so start on the check-in page. If you are new, tap Get a pin, fill in your details with your school email and you will be given a four digit PIN. When check-in is open, dial your PIN and tap MIT check-in, and you can add a short note about how you are feeling. Your device saves the PIN so you do not have to keep typing it, and the first time you also choose a recovery word that only you know. You need that word on a new phone, and if you forget your PIN, Lost pin will show it to you when you give your school email and the word. We will never ask for your Miva University password."], ["Finding your way around StudySpace", "StudySpace brings your classes and materials together. Today shows what is on for the day, Courses has your lecture materials and links, Classes shows the live classes, and Timetable shows the week. Important dates and Countdown help you see what is coming, while Resources keeps the useful links in one place. You can switch between semesters at the top of the menu if you want to look back at an earlier one."], ["Keeping up with news", "Amebo is where new materials and updates are posted. When a live class is added or its time changes, a post appears there on its own, so it is worth checking. The number beside Amebo tells you how many posts you have not read."], ["Studying with others", "Mustard seed is for accountability. You can enter the pairing pool and wait for someone to send you a request, or you can send one to a person in the pool or ask to join a seed. A seed holds up to five people and you can only be in one at a time. Once you are in, you can mark each course as not started, started or completed, see how the others are doing and nudge them. If you want to chat, you can ask for someone’s WhatsApp or share yours, and only the person you choose will see it."], ["Getting live class alerts", "Add the site to your home screen so it opens like an app. On an iPhone, open it in Safari, tap Share and then Add to Home Screen. On Android, open it in Chrome, tap the menu and choose Add to Home screen. Open it from the new icon, go to StudySpace and turn on class alerts when you are asked. The alert should reach you within a few minutes of a class starting."]];
+  setView(headHTML('How to use','') + '<div class="seed guide">' + parts.map(p => '<h3>' + p[0] + '</h3><p>' + p[1] + '</p>').join('') + '</div>');
+}
 function render(){
   syncExamWindow();
   renderNav();
   movePill();
   const sel = document.getElementById('semSelect'); if(sel && sel.value !== semFilter) sel.value = semFilter;
-  ({today:renderToday, courses:renderCourses, classes:renderClasses, timetable:renderTimetable, dates:renderDates, countdown:renderCountdown, resources:renderResources, info:renderInfo, seed:renderSeed}[currentView] || renderToday)();
+  ({today:renderToday, courses:renderCourses, classes:renderClasses, timetable:renderTimetable, dates:renderDates, countdown:renderCountdown, resources:renderResources, info:renderInfo, seed:renderSeed, guide:renderGuide}[currentView] || renderToday)();
   attachViewHandlers();
   badge();
 }
@@ -1352,7 +1371,7 @@ document.getElementById('nav').addEventListener('click', (e)=>{
   setTimeout(()=>{
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('scrim').classList.remove('open');
-  }, 400);
+  }, 100);
 });
 document.getElementById('printBtn').addEventListener('click', ()=> window.print());
 document.getElementById('icsBtn').addEventListener('click', exportICS);
@@ -1371,11 +1390,34 @@ async function checkSecret(v){
   if(!res.ok) throw new Error('check failed');
   return await res.json(); // {name, days}, or null for a wrong PIN
 }
+document.getElementById('renameBtn').addEventListener('click', ()=>{
+  const b = document.getElementById('renameBtn'), label = document.getElementById('meName');
+  const input = document.createElement('input');
+  input.value = label.textContent; input.maxLength = 30; input.setAttribute('aria-label','Your display name');
+  input.style.cssText = 'width:100%;box-sizing:border-box;padding:6px 8px;border:0;border-radius:6px;font:inherit';
+  label.replaceChildren(input); b.hidden = true; input.focus();
+  let done = false;
+  const finish = async save => {
+    if(done) return; done = true;
+    const old = input.defaultValue || input.getAttribute('value'), next = input.value.trim();
+    let shown = label.dataset.name;
+    if(save && next && next !== shown){
+      try{
+        const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/set_name', {method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'}, body:JSON.stringify({attempt:localStorage.getItem(GATE_KEY) || '', new_name:next})});
+        const r = await res.json();
+        if(r === 'ok'){ shown = next; seed(); } else alert(r);
+      }catch(e){ alert('Could not change your name. Try again.'); }
+    }
+    label.textContent = label.dataset.name = shown; b.hidden = false;
+  };
+  input.addEventListener('keydown', e => { if(e.key === 'Enter') finish(true); if(e.key === 'Escape') finish(false); });
+  input.addEventListener('blur', () => finish(true));
+});
 function showMe(p){
   const me = document.getElementById('me');
   me.hidden = !(p && p.name);
   if(me.hidden) return;
-  document.getElementById('meName').textContent = p.name;
+  document.getElementById('meName').textContent = document.getElementById('meName').dataset.name = p.name;
   const n = x => x + (x === 1 ? ' day' : ' days');
   
 }
