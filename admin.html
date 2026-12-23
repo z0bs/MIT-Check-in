@@ -124,7 +124,7 @@ async function save(list){ await call('content_save', {key:$('section').value, i
 const opened = new Set();
 function groupOf(it){
   const sec = $('section').value, sems = db.content.semesters || [];
-  if(sec === 'classes') return course(it.courseId)?.name || 'Other classes';
+  if(sec === 'classes'){ const c = course(it.courseId); return ((sems.find(x => x.id === c?.semester) || sems[0])?.name || 'Other') + ' live classes'; }
   if(sec === 'amebo') return (sems[it.semester - 1]?.name || 'Other') + ' posts';
   if(sec === 'courses') return (sems.find(x => x.id === it.semester) || sems[0])?.name + ' courses';
   return 'All ' + $('section').selectedOptions[0].text.toLowerCase();
