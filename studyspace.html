@@ -1503,10 +1503,23 @@ document.getElementById('renameBtn').addEventListener('click', ()=>{
   input.addEventListener('keydown', e => { if(e.key === 'Enter') finish(true); if(e.key === 'Escape') finish(false); });
   input.addEventListener('blur', () => finish(true));
 });
+// Material links are only handed to a signed-in student
+let MATERIALS = {};
+function applyMaterials(){ DATA.courses.forEach(c => { if(MATERIALS[c.id]) c.materials = MATERIALS[c.id]; }); }
+async function fetchMaterials(){
+  if(!SB_ON) return;
+  try{
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/course_materials', {method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'},
+      body:JSON.stringify({attempt:localStorage.getItem('studyspace-session') || ''})});
+    if(!res.ok) return;
+    MATERIALS = await res.json() || {}; applyMaterials(); render();
+  }catch(e){ console.warn('Materials fetch failed', e); }
+}
 function showMe(p){
   const me = document.getElementById('me');
   me.hidden = !(p && p.name);
   if(me.hidden) return;
+  fetchMaterials();
   document.getElementById('meName').textContent = document.getElementById('meName').dataset.name = p.name;
   if(!p) return;
   // What this account has already seen, on any device
@@ -1621,7 +1634,7 @@ async function fetchContent(){
     const rows = await res.json();
     if(!rows.length) return;
     rows.forEach(r => DATA[r.key] = r.items);
-    prepare(); loadSemFilter(); buildSemSelect(); render();
+    prepare(); applyMaterials(); loadSemFilter(); buildSemSelect(); render();
   }catch(e){ console.warn('Content fetch failed', e); }
 }
 
