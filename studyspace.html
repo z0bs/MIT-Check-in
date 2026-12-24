@@ -640,6 +640,21 @@
   @media(min-width:900px) and (max-height:700px){ .side-foot .ghost-btn{padding-top:2px; padding-bottom:2px;} .name-row{padding-top:10px;} .nav-btn{padding-top:3px; padding-bottom:3px;} }
   .view-head::before{opacity:.18;}
   @media(max-width:899px){ .name-row{gap:40px; padding-top:20px; padding-bottom:8px;} .name-row .foot-link{font-size:13px;} }
+  /* large screens: the whole menu always shows, with clear space above and below it */
+  @media(min-width:900px){
+    .sidebar nav{flex:1 1 0; min-height:0; overflow-y:auto; scrollbar-width:none; justify-content:space-evenly; gap:0; padding-top:clamp(14px,3vh,34px); padding-bottom:clamp(14px,3vh,34px);}
+    .sidebar .nav-btn{flex-shrink:0; padding-top:clamp(5px,1.1vh,13px); padding-bottom:clamp(5px,1.1vh,13px); font-size:15.5px;}
+    .sidebar .side-foot{padding-bottom:clamp(14px,3vh,30px);}
+  }
+  @media(min-width:900px) and (max-height:820px){
+    .sidebar .side-head{padding-top:16px; padding-bottom:14px;}
+    .sidebar .me{margin-top:8px;}
+    .sidebar .wave{display:none;}
+    .sidebar .ghost-btn{padding-top:4px; padding-bottom:4px;}
+    .sidebar .name-row{padding-top:8px;}
+    .sidebar .nav-btn{padding-top:clamp(4px,.8vh,8px); padding-bottom:clamp(4px,.8vh,8px); font-size:14.5px;}
+    .sidebar .nav-btn svg{width:20px; height:20px;}
+  }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -654,7 +669,7 @@
     <h2><span class="hl">MIT StudySpace</span></h2>
     <p id="gateIntro">Sign in to use StudySpace.</p>
     <form id="gateForm" data-has-link>
-      <input type="email" id="gateEmail" required autocomplete="username" placeholder="School email" aria-label="School email">
+      <input type="email" id="gateEmail" required autocomplete="username" placeholder="chikamso@miva.edu.ng" aria-label="School email">
       <input type="password" id="gatePin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Check-in PIN" aria-label="Check-in PIN" hidden>
       <input type="text" id="gateInput" required autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="StudySpace password" aria-label="StudySpace password">
       <button type="button" class="glink" id="showPass">Hide password</button>
@@ -1351,9 +1366,9 @@ function renderSeed(){
     try{ localStorage.setItem('seed-seen', JSON.stringify(keys)); }catch(e){}
     document.querySelectorAll('[data-view="seed"], #menuToggle').forEach(el => el.classList.toggle('has-dot', d.incoming.length > 0));
     // Persist on the account so a new phone does not show the same updates again
-    const eventIds = (d.events || []).filter(e => !e.mine).map(e => e.id);
+    const eventIds = (d.events || []).filter(e => !e.mine && !e.seen).map(e => e.id);
     const nudgeIds = (d.nudges || []).filter(n => !n.seen).map(n => n.id);
-    if(eventIds.length || nudgeIds.length || fresh){
+    if(eventIds.length || nudgeIds.length){
       seed('seen', {event_ids: eventIds, nudge_ids: nudgeIds, keys: keys});
     }
     (d.events || []).forEach(e => e.seen = true);
@@ -1453,7 +1468,7 @@ document.getElementById('printBtn').addEventListener('click', ()=> window.print(
 document.getElementById('icsBtn').addEventListener('click', exportICS);
 document.getElementById('signOutBtn').addEventListener('click', async ()=>{
   const device = deviceId();
-  try{ ['studyspace-session','seed-seen','ss-device'].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ['studyspace-session','seed-seen','ss-device','amebo-seen','news-2026-12'].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
   // the server answers with an empty reply, so there is nothing to read
   try{ await fetch(SUPABASE_URL + '/rest/v1/rpc/forget_device', {method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'}, body:JSON.stringify({device})}); }catch(e){}
@@ -1488,17 +1503,12 @@ function showMe(p){
   if(me.hidden) return;
   document.getElementById('meName').textContent = document.getElementById('meName').dataset.name = p.name;
   if(!p) return;
-  // Cross-device prefs from the account
-  if(p.amebo_seen != null){
-    ameboSeenRemote = Math.max(ameboSeenRemote || 0, Number(p.amebo_seen) || 0);
-    try{ localStorage.setItem('amebo-seen', String(Math.max(getAmeboSeen(), ameboSeenRemote))); }catch(e){}
-    badge();
-  }
-  if(p.news_seen){
-    window.__newsSeenRemote = true;
-    try{ localStorage.setItem(p.news_seen, '1'); }catch(e){}
-    const nb = document.getElementById('news'); if(nb) nb.hidden = true;
-  }
+  // What this account has already seen, on any device
+  ameboSeenRemote = Number(p.amebo_seen) || 0;
+  const localSeen = getAmeboSeen();
+  if(localSeen > ameboSeenRemote) setAmeboSeen(localSeen); // send this device's history to the account
+  badge();
+  if(window.syncNews) window.syncNews(p.news_seen);
   if(Array.isArray(p.seed_seen) && p.seed_seen.length){
     try{
       const cur = JSON.parse(localStorage.getItem('seed-seen') || '[]');
@@ -1640,23 +1650,28 @@ window.addEventListener('resize', movePill);
 (function(){
   var box = document.getElementById('news'), seen = false;
   try{ seen = localStorage.getItem('news-2026-12') === '1'; }catch(e){}
-  // Also hide if the account already dismissed it (returned on profile)
-  try{
-    if(window.__newsSeenRemote) seen = true;
-  }catch(e){}
-  box.hidden = seen || Date.now() > Date.parse('2027-01-22T00:00:00+01:00');
+  var expired = Date.now() > Date.parse('2027-01-22T00:00:00+01:00');
+  function save(){
+    var tok = localStorage.getItem('studyspace-session') || '';
+    if(tok && SB_ON) fetch(SUPABASE_URL + '/rest/v1/rpc/set_amebo_seen', {
+      method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'},
+      body:JSON.stringify({attempt:tok, last_id:0, news_seen:'news-2026-12'})
+    }).catch(function(){});
+  }
+  // Shown only once the account says it has not been dismissed
+  window.syncNews = function(remote){
+    if(remote === 'news-2026-12'){
+      box.hidden = true;
+      try{ localStorage.setItem(remote,'1'); }catch(e){}
+      return;
+    }
+    try{ seen = localStorage.getItem('news-2026-12') === '1'; }catch(e){}
+    if(seen) save();
+    box.hidden = seen || expired;
+  };
   document.getElementById('newsOk').onclick = function(){
     box.hidden = true;
-    try{ localStorage.setItem('news-2026-12','1'); }catch(e){}
-    try{
-      var tok = localStorage.getItem('studyspace-session') || '';
-      if(tok && SB_ON){
-        fetch(SUPABASE_URL + '/rest/v1/rpc/set_amebo_seen', {
-          method:'POST', headers:{apikey:SUPABASE_KEY, 'Content-Type':'application/json'},
-          body:JSON.stringify({attempt:tok, last_id:0, news_seen:'news-2026-12'})
-        }).catch(function(){});
-      }
-    }catch(e){}
+    try{ localStorage.setItem('news-2026-12','1'); save(); }catch(e){}
   };
 })();
 </script>
