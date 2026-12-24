@@ -1038,6 +1038,12 @@ function renderToday(){
   setView(headHTML('Today','',dateStr) + body + checkLine);
 }
 
+// A Google Drive file link becomes a link that downloads the file straight away
+function directPDF(url){
+  const m = String(url).match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  return m ? 'https://drive.google.com/uc?export=download&id=' + m[1] : url;
+}
+
 /* ================= COURSES & MATERIALS ================= */
 function renderCourses(){
   const list = vCourses().slice().sort((a,b)=>a.name.localeCompare(b.name));
@@ -1050,7 +1056,7 @@ function renderCourses(){
         <div class="meta"><span>${IC.doc}${esc(c.code||'')}</span><span>${esc(c.unit||'-')} Units</span></div>
         ${person?`<div class="sub">${esc(person)}</div>`:''}
         <div class="links">
-          ${c.materials ? `<a class="lnk" href="${esc(c.materials)}" target="_blank" rel="noopener">${IC.down}Download PDF</a>` : `<button class="lnk nolink" data-nolink="No material to show">${IC.down}Download PDF</button>`}
+          ${c.materials ? `<a class="lnk" href="${esc(directPDF(c.materials))}" rel="noopener">${IC.down}Download PDF</a>` : `<button class="lnk nolink" data-nolink="No material to show">${IC.down}Download PDF</button>`}
           ${c.link ? `<button class="lnk copy-link" data-link="${esc(c.link)}">${IC.chain}Copy lecture link</button>` : `<button class="lnk nolink" data-nolink="No lecture link to show">${IC.chain}Copy lecture link</button>`}
         </div>
       </div></div>`;
